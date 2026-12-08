@@ -1,0 +1,77 @@
+/* ==========================================================================
+   DOM-side 3D motion that pairs with the WebGL layer (scene.js):
+     1. headings split into letters that flip up out of the page (CSS 3D)
+     2. cards tilt toward the pointer with a hard shadow that swings opposite
+   Everything is progressive enhancement: with no JS, or with reduced motion,
+   headings and cards are simply the static brutalist versions.
+   ========================================================================== */
+(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    /* ---------- 1. letter-flip headings ---------- */
+    function splitLetters(el) {
+        if (el.dataset.split || el.children.length) return false;
+        const text = el.textContent.trim();
+        if (!text) return false;
+        el.setAttribute('aria-label', text);
+        el.textContent = '';
+        let n = 0;
+        text.split(/(\s+)/).forEach((tok) => {
+            if (!tok) return;
+            if (/^\s+$/.test(tok)) { el.appendChild(document.createTextNode(' ')); return; }
+            const word = document.createElement('span');
+            word.className = 'wd';
+            word.setAttribute('aria-hidden', 'true');
+            for (const ch of tok) {
+                const c = document.createElement('span');
+                c.className = 'ch';
+                c.textContent = ch;
+                c.style.setProperty('--i', n++);
+                word.appendChild(c);
+            }
+            el.appendChild(word);
+        });
+        el.dataset.split = '1';
+        el.classList.add('split');
+        return true;
+    }
+
+    if (!reduced) {
+        const titles = [...document.querySelectorAll('.section-title')].filter(splitLetters);
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
+            });
+        }, { threshold: 0.6 });
+        titles.forEach((t) => io.observe(t));
+
+        // showcase phase titles are flipped by scene.js toggling .is-active on the phase
+        document.querySelectorAll('.phase-title').forEach(splitLetters);
+    }
+
+    /* ---------- 2. pointer tilt cards ---------- */
+    if (!reduced && finePointer) {
+        const sel = '.project-card, .service-card, .stat-card, .exp-card, .testimonial-card, .skill-category';
+        document.querySelectorAll(sel).forEach((card) => {
+            card.classList.add('tilt');
+            card.addEventListener('pointerenter', () => card.classList.add('tilting'));
+            card.addEventListener('pointermove', (e) => {
+                const r = card.getBoundingClientRect();
+                const px = (e.clientX - r.left) / r.width - 0.5;
+                const py = (e.clientY - r.top) / r.height - 0.5;
+                // big cards tilt less so text stays steady
+                const max = Math.max(1.6, Math.min(7, 3600 / Math.max(r.width, r.height)));
+                card.style.setProperty('--ry', `${(px * max).toFixed(2)}deg`);
+                card.style.setProperty('--rx', `${(-py * max).toFixed(2)}deg`);
+                card.style.setProperty('--sx', `${(-px * 10 + 2).toFixed(1)}px`);
+                card.style.setProperty('--sy', `${(-py * 10 + 2).toFixed(1)}px`);
+            });
+            card.addEventListener('pointerleave', () => {
+                card.classList.remove('tilting');
+                card.style.removeProperty('--ry'); card.style.removeProperty('--rx');
+                card.style.removeProperty('--sx'); card.style.removeProperty('--sy');
+            });
+        });
+    }
+})();

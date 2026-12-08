@@ -36,6 +36,10 @@
     <link rel="manifest" href="site.webmanifest">
     <meta name="theme-color" content="#0a0a0a">
     <link rel="stylesheet" href="style.css">
+    <!-- three.js for the 3D layer (scene.js). If the CDN is unreachable the page is simply the static site. -->
+    <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }
+    </script>
 
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json">
@@ -61,6 +65,7 @@
 </head>
 
 <body>
+    <canvas id="scene-canvas" class="scene-canvas" aria-hidden="true"></canvas>
     <a href="#main-content" class="skip-link">Skip to main content</a>
     <!-- Preloader -->
     <div id="preloader" class="preloader" aria-hidden="true">
@@ -128,14 +133,6 @@
     <main id="main-content" tabindex="-1">
         <!-- Home Section -->
         <section id="home" class="hero-section">
-            <canvas id="particle-canvas" class="particle-canvas"></canvas>
-            
-            <!-- Video Background -->
-            <video autoplay muted loop playsinline class="hero-video">
-                <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260622_204221_5339e40b-e73d-4ab0-9c65-79c18c66fd50.mp4" type="video/mp4">
-            </video>
-            <div class="hero-video-overlay"></div>
-
             <div class="container hero-container">
                 <div class="hero-content">
                     <div class="availability-badge fade-slide-up" style="animation-delay: 0.2s" aria-label="Availability status">
@@ -274,6 +271,47 @@
                     </div>
                 </div>
 
+            </div>
+        </section>
+
+        <!-- 3D Showcase: a pinned scroll scene. scene.js morphs one shader-driven 3D form
+             (phone slab -> wide slab -> spiky blob) as the three phases scroll by. -->
+        <section id="showcase" class="showcase" aria-labelledby="showcase-heading">
+            <div class="showcase-pin">
+                <div class="container showcase-inner">
+                    <div class="showcase-copy">
+                        <p class="showcase-kicker"><span aria-hidden="true">//</span> What I make</p>
+                        <h2 id="showcase-heading" class="sr-only">Mobile apps, web interfaces and QA testing</h2>
+                        <div class="showcase-phases">
+                            <article class="phase is-active" data-phase="0">
+                                <span class="phase-count">01 / 03</span>
+                                <h3 class="phase-title">Mobile</h3>
+                                <p class="phase-line">Apps that fit in a pocket.</p>
+                                <ul class="phase-tags">
+                                    <li>Kotlin</li><li>Flutter</li><li>Android Studio</li>
+                                </ul>
+                            </article>
+                            <article class="phase" data-phase="1">
+                                <span class="phase-count">02 / 03</span>
+                                <h3 class="phase-title">Web</h3>
+                                <p class="phase-line">Interfaces that stay up.</p>
+                                <ul class="phase-tags">
+                                    <li>HTML / CSS / JS</li><li>React</li><li>FastAPI</li>
+                                </ul>
+                            </article>
+                            <article class="phase" data-phase="2">
+                                <span class="phase-count">03 / 03</span>
+                                <h3 class="phase-title">QA</h3>
+                                <p class="phase-line">Break it before users do.</p>
+                                <ul class="phase-tags">
+                                    <li>JMeter</li><li>Test cases</li><li>Bug reports</li>
+                                </ul>
+                            </article>
+                        </div>
+                    </div>
+                    <ol class="showcase-meter" aria-hidden="true"><li></li><li></li><li></li></ol>
+                    <p class="showcase-hint" aria-hidden="true">Scroll &darr;</p>
+                </div>
             </div>
         </section>
 
@@ -1427,6 +1465,8 @@
     </div>
 
     <script src="script.js"></script>
+    <script src="fx.js" defer></script>
+    <script type="module" src="scene.js"></script>
 </body>
 
 </html>

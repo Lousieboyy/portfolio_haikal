@@ -653,48 +653,11 @@ nav.scrolled .hamburger-line {
   padding: 80px 0 0 0; /* Spacing to prevent navbar overlap */
 }
 
-.particle-canvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 2;
-  pointer-events: none;
-  opacity: 0.4;
-}
-
-/* Video Background */
-.hero-video {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 70% center;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.hero-video-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0.75) 0%,
-    rgba(0, 0, 0, 0.5) 50%,
-    rgba(0, 0, 0, 0.85) 100%
-  );
-  z-index: 1;
-  pointer-events: none;
-}
-
 .hero-container {
   position: relative;
   z-index: 10;
   display: flex;
-  flex-direction: row-reverse; /* Image on left, text on right to keep fish visible */
+  flex-direction: row-reverse; /* Image on left, text on right */
   align-items: center;
   justify-content: space-between;
   gap: 2.5rem; /* Reduced gap to give text container more width */
@@ -3864,7 +3827,6 @@ footer {
 }
 
 /* --- Respect reduced motion --- */
-[data-reduced-motion="true"] .particle-canvas,
 [data-reduced-motion="true"] .blob-shape {
   display: none !important;
 }
@@ -4478,5 +4440,270 @@ footer {
 @media (width <= 700px) {
   .project-card.project-card-spotlight {
     grid-column: span 1;
+  }
+}
+
+/* ==========================================================================
+   3D LAYER  (scene.js / shaders.js / fx.js)
+   ========================================================================== */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* One fixed canvas. z-index 1 puts it above the hero's black backdrop but below the
+   hero's content (z 10) and every other section (z 2): cards cover it like paper. */
+.scene-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+html.scene-ready .scene-canvas {
+  opacity: 1;
+}
+
+html.no-webgl .scene-canvas {
+  display: none;
+}
+
+main > section:not(#home),
+footer {
+  position: relative;
+  z-index: 2;
+}
+
+/* --- Letter-flip headings (fx.js) --- */
+.split .wd {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.split .ch {
+  display: inline-block;
+  transform-origin: 50% 100%;
+  transform: perspective(600px) rotateX(-100deg) translateY(0.3em);
+  opacity: 0;
+  transition:
+    transform 0.75s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 32ms),
+    opacity 0.25s ease calc(var(--i, 0) * 32ms);
+}
+
+.section-title.split.in .ch,
+.phase.is-active .split .ch,
+html:not(.scene-pinned) .phase .split .ch {
+  transform: none;
+  opacity: 1;
+}
+
+/* --- Pointer-tilt cards (fx.js) --- */
+.tilt.tilting {
+  /* !important: the brutalist layer pins .tilt-card to transform:none !important */
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) !important;
+  box-shadow: var(--sx, 5px) var(--sy, 5px) 0 var(--border-color);
+  transition: transform 0.18s ease-out, box-shadow 0.15s ease !important;
+  transition-delay: 0s !important;
+  will-change: transform;
+}
+
+/* --- Showcase: pinned scroll scene --- */
+.showcase {
+  padding: 5rem 0 2rem;
+}
+
+.showcase-pin {
+  position: relative;
+}
+
+html.scene-pinned .showcase {
+  height: 400vh;
+  padding: 0;
+}
+
+html.scene-pinned .showcase-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+}
+
+.showcase-inner {
+  width: 100%;
+}
+
+.showcase-copy {
+  max-width: min(47%, 600px);
+}
+
+.showcase-kicker {
+  display: inline-block;
+  margin-bottom: 1.5rem;
+  padding: 0.35rem 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #0a0a0a;
+  background: var(--accent-hot);
+  border: var(--border-width) solid var(--border-color);
+  box-shadow: 3px 3px 0 var(--border-color);
+}
+
+.showcase-phases {
+  position: relative;
+}
+
+html.scene-pinned .showcase-phases {
+  min-height: 24rem;
+}
+
+.phase {
+  margin-bottom: 3.5rem;
+}
+
+html.scene-pinned .phase {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  margin: 0;
+  visibility: hidden;
+}
+
+html.scene-pinned .phase.is-active {
+  visibility: visible;
+}
+
+.phase-count {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.phase-title {
+  margin: 0.4rem 0 1.1rem;
+  font-size: clamp(3.8rem, 11.5vw, 9rem);
+  line-height: 0.88;
+  letter-spacing: -0.04em;
+  color: var(--text-main);
+  text-shadow: 0.05em 0.05em 0 var(--accent-hot);
+}
+
+.phase-line {
+  margin-bottom: 1.3rem;
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.phase-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  list-style: none;
+}
+
+.phase-tags li {
+  padding: 0.35rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--glass-bg);
+  border: var(--border-width) solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.showcase-meter,
+.showcase-hint {
+  display: none;
+}
+
+html.scene-pinned .showcase-meter {
+  position: absolute;
+  left: max(2rem, calc((100% - 1200px) / 2 + 2rem));
+  bottom: 2.2rem;
+  display: flex;
+  gap: 0.5rem;
+  list-style: none;
+}
+
+html.scene-pinned .showcase-meter li {
+  width: 34px;
+  height: 14px;
+  border: 2px solid var(--border-color);
+  background: transparent;
+  transition: background 0.25s ease;
+}
+
+html.scene-pinned .showcase-meter li.is-on {
+  background: var(--accent-hot);
+}
+
+html.scene-pinned .showcase-hint {
+  position: absolute;
+  right: max(2rem, calc((100% - 1200px) / 2 + 2rem));
+  bottom: 2rem;
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+@media (width <= 767px) {
+  html.scene-pinned .showcase-pin {
+    align-items: flex-end;
+    padding-bottom: 4.5rem;
+  }
+
+  .showcase-copy {
+    max-width: 100%;
+  }
+
+  html.scene-pinned .showcase-phases {
+    min-height: 17rem;
+  }
+
+  .phase-title {
+    font-size: clamp(3.2rem, 17vw, 5rem);
+  }
+
+  .phase-line {
+    font-size: 0.95rem;
+  }
+
+  html.scene-pinned .showcase-hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-canvas {
+    transition: none;
   }
 }

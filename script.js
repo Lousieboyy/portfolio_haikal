@@ -138,7 +138,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.documentElement.setAttribute('data-theme', 'dark');
                 localStorage.setItem('theme', 'dark');
             }
-            if (typeof initParticles === 'function') initParticles();
         });
     }
 
@@ -294,123 +293,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 13. Particle Background (interactive: reacts to cursor)
-    const canvas = document.getElementById('particle-canvas');
-    if (canvas && !reducedMotion) {
-        const ctx = canvas.getContext('2d');
-        const heroSection = document.getElementById('home');
-        let particles = [];
-        let animationId;
-        const mouse = { x: null, y: null, radius: 130 };
-
-        function updateMouseFromEvent(clientX, clientY) {
-            const rect = canvas.getBoundingClientRect();
-            mouse.x = clientX - rect.left;
-            mouse.y = clientY - rect.top;
-        }
-
-        heroSection.addEventListener('mousemove', (e) => updateMouseFromEvent(e.clientX, e.clientY));
-        heroSection.addEventListener('mouseleave', () => { mouse.x = null; mouse.y = null; });
-        heroSection.addEventListener('touchmove', (e) => {
-            if (e.touches[0]) updateMouseFromEvent(e.touches[0].clientX, e.touches[0].clientY);
-        }, { passive: true });
-        heroSection.addEventListener('touchend', () => { mouse.x = null; mouse.y = null; });
-
-        function initParticles() {
-            if (animationId) cancelAnimationFrame(animationId);
-            canvas.width = heroSection.offsetWidth;
-            canvas.height = heroSection.offsetHeight;
-            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            const particleColor = isDark ? 'rgba(255, 255, 255,' : 'rgba(0, 0, 0,';
-            const particleCount = Math.floor((canvas.width * canvas.height) / 15000);
-            particles = [];
-            for (let i = 0; i < particleCount; i++) {
-                particles.push({
-                    x: Math.random() * canvas.width,
-                    y: Math.random() * canvas.height,
-                    radius: Math.random() * 2 + 0.5,
-                    speedX: (Math.random() - 0.5) * 0.5,
-                    speedY: (Math.random() - 0.5) * 0.5,
-                    opacity: Math.random() * 0.3 + 0.05,
-                    color: particleColor
-                });
-            }
-            function animate() {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                particles.forEach(p => {
-                    p.x += p.speedX;
-                    p.y += p.speedY;
-
-                    if (mouse.x !== null) {
-                        const dx = p.x - mouse.x;
-                        const dy = p.y - mouse.y;
-                        const dist = Math.sqrt(dx * dx + dy * dy);
-                        if (dist < mouse.radius && dist > 0) {
-                            const force = (1 - dist / mouse.radius) * 1.6;
-                            p.x += (dx / dist) * force;
-                            p.y += (dy / dist) * force;
-                        }
-                    }
-
-                    if (p.x < 0) p.x = canvas.width;
-                    if (p.x > canvas.width) p.x = 0;
-                    if (p.y < 0) p.y = canvas.height;
-                    if (p.y > canvas.height) p.y = 0;
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-                    ctx.fillStyle = `${p.color}${p.opacity})`;
-                    ctx.fill();
-                });
-                for (let i = 0; i < particles.length; i++) {
-                    for (let j = i + 1; j < particles.length; j++) {
-                        const dx = particles[i].x - particles[j].x;
-                        const dy = particles[i].y - particles[j].y;
-                        const dist = Math.sqrt(dx * dx + dy * dy);
-                        if (dist < 120) {
-                            ctx.beginPath();
-                            ctx.moveTo(particles[i].x, particles[i].y);
-                            ctx.lineTo(particles[j].x, particles[j].y);
-                            ctx.strokeStyle = `${particles[i].color}${0.06 * (1 - dist / 120)})`;
-                            ctx.lineWidth = 0.5;
-                            ctx.stroke();
-                        }
-                    }
-                }
-
-                if (mouse.x !== null) {
-                    particles.forEach(p => {
-                        const dx = p.x - mouse.x;
-                        const dy = p.y - mouse.y;
-                        const dist = Math.sqrt(dx * dx + dy * dy);
-                        if (dist < 160) {
-                            ctx.beginPath();
-                            ctx.moveTo(p.x, p.y);
-                            ctx.lineTo(mouse.x, mouse.y);
-                            ctx.strokeStyle = `rgba(126, 200, 232, ${0.5 * (1 - dist / 160)})`;
-                            ctx.lineWidth = 0.7;
-                            ctx.stroke();
-                        }
-                    });
-                    ctx.beginPath();
-                    ctx.arc(mouse.x, mouse.y, 3, 0, Math.PI * 2);
-                    ctx.fillStyle = 'rgba(126, 200, 232, 0.9)';
-                    ctx.fill();
-                }
-
-                animationId = requestAnimationFrame(animate);
-            }
-            animate();
-        }
-
-        window.initParticles = initParticles;
-        initParticles();
-
-        let resizeTimeout;
-        window.addEventListener('resize', () => {
-            clearTimeout(resizeTimeout);
-            resizeTimeout = setTimeout(initParticles, 200);
-        });
-    }
+    // 13. (removed) 2D particle background: the hero now uses the WebGL layer in scene.js
 
     // 14. Currently Learning Bars Animation
     const learningBars = document.querySelectorAll('.learning-bar');
