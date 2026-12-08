@@ -275,6 +275,101 @@ void main(){
 `;
 
 /* --------------------------------------------------------------------------
+   AVATAR: the mascot is built from superellipsoid parts (or plain geometry for the
+   mouth). Four passes per part, drawn back to front:
+     2  hard offset shadow     3  wide halo (the cream "die-cut sticker" border)
+     1  thin ink hull          0  toon body: base colour in four hard bands, the
+                                  darkest band is a halftone dot screen
+   -------------------------------------------------------------------------- */
+export const AVATAR_VERT = /* glsl */ `
+uniform float uOut;
+uniform vec4 uShape;
+uniform vec2 uShadowOff;
+varying vec3 vN;
+varying vec3 vView;
+
+#ifdef SUPER
+float superR(vec3 d){
+  vec3 q = abs(d) / uShape.xyz;
+  float s = pow(pow(q.x, uShape.w) + pow(q.y, uShape.w) + pow(q.z, uShape.w), 1.0 / uShape.w);
+  return 1.0 / max(s, 0.0001);
+}
+vec3 P(vec3 d){ return d * superR(d); }
+#endif
+
+void main(){
+  vec3 p0, n;
+  #ifdef SUPER
+    vec3 d = normalize(position);
+    vec3 up = abs(d.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+    vec3 ta = normalize(cross(d, up));
+    vec3 tb = cross(d, ta);
+    const float e = 0.02;
+    p0 = P(d);
+    vec3 p1 = P(normalize(d + ta * e));
+    vec3 p2 = P(normalize(d + tb * e));
+    n = normalize(cross(p1 - p0, p2 - p0));
+    if (dot(n, p0) < 0.0) n = -n;
+  #else
+    p0 = position;
+    n = normal;
+  #endif
+
+  float ext = 0.0;
+  #if PASS == 1
+    ext = uOut;
+  #elif PASS == 2 || PASS == 3
+    ext = uOut * 2.4;
+  #endif
+
+  vN = normalize(normalMatrix * n);
+  vec4 mv = modelViewMatrix * vec4(p0 + n * ext, 1.0);
+  vView = -mv.xyz;
+  #if PASS == 2
+    mv.xy += uShadowOff;
+  #endif
+  gl_Position = projectionMatrix * mv;
+}
+`;
+
+export const AVATAR_FRAG = /* glsl */ `
+uniform vec3 uBase, uLine, uInk, uShadowCol, uLight;
+uniform float uOpacity, uShade, uDot;
+varying vec3 vN;
+varying vec3 vView;
+
+void main(){
+  #if PASS == 1
+    gl_FragColor = vec4(uInk, 1.0) * uOpacity;
+  #elif PASS == 2
+    gl_FragColor = vec4(uShadowCol, 1.0) * uOpacity;
+  #elif PASS == 3
+    gl_FragColor = vec4(uLine, 1.0) * uOpacity;
+  #else
+    vec3 N = normalize(vN);
+    float lit = dot(N, normalize(uLight)) * 0.5 + 0.5;
+    vec3 c0 = uBase * 0.42;
+    vec3 c1 = uBase * 0.72;
+    vec3 c3 = mix(uBase, vec3(1.0), 0.30);
+    float dd = length(fract(gl_FragCoord.xy / uDot) - 0.5);
+    vec3 col;
+    if (lit < 0.30) {
+      float rad = clamp((0.30 - lit) / 0.30, 0.0, 1.0) * 0.62;
+      col = dd < rad ? c0 : c1;
+    } else if (lit < 0.58) {
+      col = c1;
+    } else if (lit < 0.84) {
+      col = uBase;
+    } else {
+      col = c3;
+    }
+    col = mix(uBase, col, uShade);
+    gl_FragColor = vec4(col, 1.0) * uOpacity;
+  #endif
+}
+`;
+
+/* --------------------------------------------------------------------------
    POST: the scene is drawn to a multisampled target, then this pass adds
    scroll-velocity RGB split, "tear" glitch slices on phase changes, and a little
    paper grain (inside the shapes only).

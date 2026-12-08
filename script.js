@@ -39,6 +39,8 @@ document.addEventListener('DOMContentLoaded', () => {
             preloader.addEventListener('transitionend', () => {
                 preloader.remove();
             }, { once: true });
+            // the wipe has no transition under reduced motion, so don't rely on transitionend alone
+            setTimeout(() => preloader.remove(), 900);
         }, dismissMs);
     }
 

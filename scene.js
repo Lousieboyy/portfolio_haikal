@@ -4,11 +4,13 @@
    One fixed WebGL canvas that sits above the hero's black backdrop but below
    every other section (so brutalist cards cover it like paper on a wall).
 
-     CORE    a single displaced, toon-shaded form with ink outline, halftone
-             shadow, contour lines and a hard offset shadow. It starts behind the
-             portrait, travels down the page, and is *scroll-morphed* inside the
-             pinned "showcase" section (slab -> wide slab -> spiky blob) by
-             animating the uniforms of one shader, not by swapping meshes.
+     CORE    a single toon-shaded form with ink outline, halftone shadow and a hard
+             offset shadow. It waits in the right gutter (a </> cube), and is
+             *scroll-morphed* inside the pinned "showcase" section (phone -> browser
+             -> gem) by animating the uniforms of one shader, not by swapping meshes.
+     AVATAR  avatar.js: a separate small canvas above the content with a 3D mascot
+             of Haikal that reacts to the pointer, scroll and taps. This file only
+             feeds it input and draws it in the same frame loop.
      DEBRIS  flat-faced solids drifting at different parallax depths; they get
              pulled into orbit around the core during the showcase, flee the
              pointer, and scatter on click.
@@ -23,6 +25,7 @@ import * as THREE from 'three';
 import {
     CORE_VERT, CORE_FRAG, DEBRIS_VERT, DEBRIS_FRAG, POST_VERT, POST_FRAG,
 } from './shaders.js';
+import { createAvatar } from './avatar.js';
 
 THREE.ColorManagement.enabled = false;   // all colours are authored in sRGB and written as-is
 
@@ -276,23 +279,28 @@ function init() {
 
     /* ---------- layout metrics (page coordinates) ---------- */
     const heroEl = document.getElementById('home');
-    const frameEl = document.querySelector('.brutalist-photo-frame');
     const showEl = document.getElementById('showcase');
     const phaseEls = [...document.querySelectorAll('.showcase .phase')];
     const meterEls = [...document.querySelectorAll('.showcase-meter li')];
-    const L = { ax: 0, ayPage: 0, fw: 0, fh: 0, heroR: 190, heroH: 800, showTop: 1e9, showH: 0, tx0: 0, ty0: 0, tx1: 0, ty1: 0 };
-    const heroText = document.querySelector('.hero-content');
+    // pages without a #home hero (case studies, 404) have no black hero block to account for
+    const L = { heroH: heroEl ? 800 : 0, showTop: 1e9, showH: 0, tx0: 0, ty0: 0, tx1: 0, ty1: 0 };
+    // <body data-scene="calm"> on text-heavy pages: debris stays, but quieter behind the copy
+    const debrisGain = document.body.dataset.scene === 'calm' ? 0.34 : 1;
+    const heroText = document.querySelector('.hero-content, [data-scene-text]');
+
+    /* ---------- the mascot (second, small canvas; optional) ---------- */
+    const avCanvas = document.getElementById('avatar-canvas');
+    const avHit = document.getElementById('avatar-hit');
+    let avatar = null;
+    if (avCanvas) {
+        try { avatar = createAvatar({ canvas: avCanvas, hit: avHit }); } catch (err) {
+            console.warn('[avatar] disabled:', err);
+            avCanvas.style.display = 'none';
+            if (avHit) avHit.style.display = 'none';
+        }
+    }
 
     function measure() {
-        if (frameEl) {
-            const r = frameEl.getBoundingClientRect();
-            if (r.width) {
-                L.ax = r.left + r.width / 2;
-                L.ayPage = r.top + window.scrollY + r.height / 2;
-                L.fw = r.width; L.fh = r.height;
-                L.heroR = clamp(Math.max(r.width, r.height) * 0.78, 90, 300);
-            }
-        }
         if (heroEl) L.heroH = heroEl.offsetHeight;
         if (heroText) {
             const t = heroText.getBoundingClientRect();
@@ -317,6 +325,7 @@ function init() {
         cam.aspect = W / H;
         cam.position.set(0, 0, camZ);
         cam.updateProjectionMatrix();
+        avatar?.resize();
         measure();
         if (reduced) drawStatic();
     }
@@ -334,9 +343,12 @@ function init() {
     let rippleT = 99;            // seconds since the last core ripple
     let spinBoost = 0;
     let glitch = 0;
+    let lastTick = -1;           // debris tumble is drawn "on twos" (12 poses a second)
     const SKIP_CLICK = 'a, button, input, textarea, select, label, summary, .project-card, .modal-container, .modal-overlay, nav, footer, iframe';
     window.addEventListener('pointerdown', (e) => {
-        if (reduced || e.target.closest?.(SKIP_CLICK)) return;
+        if (reduced) return;
+        if (e.target !== avHit) avatar?.react('hop');          // any press makes the mascot jump
+        if (e.target.closest?.(SKIP_CLICK)) return;
         // shockwave through the debris
         for (const d of debris) {
             if (!d.vis) continue;
@@ -412,25 +424,21 @@ function init() {
 
         /* ----- position / size ----- */
         const mobile = W < 768;
-        // desktop: the cube sits behind the portrait's top-left corner like a sticker, clear of the copy;
-        // mobile: it is a square backdrop centred behind the portrait
-        const heroX = mobile ? L.ax : L.ax - L.fw * 0.5 + L.fw * 0.22;
-        const heroY = (mobile ? L.ayPage : L.ayPage - L.fh * 0.5 + L.fh * 0.06) - s;
-        const heroRad = L.heroR * (mobile ? 0.8 : 0.56);
         const parked = mobile
             ? { x: W * 0.86, y: H * 0.16, R: W * 0.16 }
             : { x: W * 0.9, y: H * 0.6, R: Math.min(W, H) * 0.115 };
         const stage = mobile
             ? { x: W * 0.5, y: H * 0.34, R: Math.min(W * 0.34, H * 0.2) }
             : { x: W * 0.69, y: H * 0.5, R: Math.min(W * 0.25, H * 0.36) };
-        const leave = smooth(0, H * 0.7, sm);
-        let cx = lerp(heroX, parked.x, leave);
-        let cy = lerp(heroY, parked.y, leave);
-        let R = lerp(heroRad, parked.R, leave);
-        cx = lerp(cx, stage.x, approach); cy = lerp(cy, stage.y, approach); R = lerp(R, stage.R, approach);
+        // the hero belongs to the mascot; the core waits in the gutter and pops in once you scroll away
+        let cx = lerp(parked.x, stage.x, approach);
+        let cy = lerp(parked.y, stage.y, approach);
+        let R = lerp(parked.R, stage.R, approach);
         cx = lerp(cx, parked.x, depart); cy = lerp(cy, parked.y, depart); R = lerp(R, parked.R, depart);
         cx += ptr.nx * 10; cy += ptr.ny * 8;
-        R *= introScale;
+        const coreVis = Math.max(smooth(H * 0.35, H * 0.95, sm), approach);
+        R *= coreVis * introScale;
+        core.visible = R > 2;
         core.userData.cx = cx; core.userData.cy = cy; core.userData.R = R;
 
         // the page behind the hero is always black: keep the dark palette while over it
@@ -440,6 +448,22 @@ function init() {
         const target = themeMix * (1 - cover);
         paletteMix = staticFrame ? target : lerp(paletteMix, target, damp(12, dt));
         applyPalette(paletteMix);
+
+        /* ----- mascot ----- */
+        if (avatar) {
+            const avS = avCanvas.clientWidth || 200;
+            // dark outline palette while the black hero is still behind the mascot's corner
+            const avCover = smooth(H - avS * 0.9, H - avS * 0.1, heroBottom);
+            const showcaseLook = approach * (1 - depart) > 0.25;
+            avatar.update(dt, {
+                reduced: staticFrame,
+                intro,
+                light: themeMix * (1 - avCover),
+                ptrX: ptr.x, ptrY: ptr.y, ptrActive: ptr.active,
+                vel: velS, scroll: s, maxScroll: Math.max(0, document.documentElement.scrollHeight - H),
+                look: showcaseLook ? { x: cx, y: cy } : null,
+            });
+        }
 
         /* ----- squash with scroll velocity ----- */
         const a = clamp(Math.abs(velS) * 0.00028, 0, 0.3);
@@ -481,6 +505,9 @@ function init() {
         /* ----- debris ----- */
         const orbitK = approach * (1 - depart);
         const wrap = H + 360;
+        const tick = Math.floor(time * 12);
+        const newPose = staticFrame || tick !== lastTick;
+        lastTick = tick;
         debris.forEach((d, i) => {
             const homeX = d.x0 * W + ptr.nx * (d.z * -0.03);
             const homeY = (((d.y0 * wrap - sm * d.par) % wrap) + wrap) % wrap - 180;
@@ -509,7 +536,7 @@ function init() {
             const inX = smooth(L.tx0 - m, L.tx0 + 10, d.cx) * (1 - smooth(L.tx1 - 10, L.tx1 + m, d.cx));
             const inY = smooth(L.ty0 - m, L.ty0 + 10, pageY) * (1 - smooth(L.ty1 - 10, L.ty1 + m, pageY));
             d.fade = lerp(d.fade, inX * inY * (L.tx1 > 0 ? 1 : 0), staticFrame ? 1 : damp(8, Math.max(dt, 0.001)));
-            d.uni.uOpacity.value = LOOK.uOpacity.value * 0.88 * (1 - 0.92 * d.fade);
+            d.uni.uOpacity.value = LOOK.uOpacity.value * 0.88 * debrisGain * (1 - 0.92 * d.fade);
             d.vis = (tierScore.tier < 3 || i % 2 === 0) && d.cy > -140 && d.cy < H + 140 && d.cx > -140 && d.cx < W + 140;
             d.grp.visible = d.vis;
             if (!d.vis) return;
@@ -517,7 +544,9 @@ function init() {
             const persp = (camZ - d.z) / camZ;
             d.grp.position.set((d.cx - W / 2) * persp, -(d.cy - H / 2) * persp, d.z);
             d.rx += d.sx * dt + velS * 0.0006 * d.sx; d.ry += d.sy * dt + velS * 0.0006 * d.sy; d.rz += d.sz * dt;
-            d.grp.rotation.set(d.rx, d.ry, d.rz);
+            // stop-motion: the pose only advances on a 12 fps clock, motion across the page stays smooth
+            if (newPose || d.qx === undefined) { d.qx = d.rx; d.qy = d.ry; d.qz = d.rz; }
+            d.grp.rotation.set(d.qx, d.qy, d.qz);
             const sz = d.size * lerp(1, 0.85, orbitK) * introScale;
             const stretch = 1 + clamp(Math.abs(velS) * 0.00012, 0, 0.35);
             d.grp.scale.set(sz, sz * stretch, sz);
@@ -544,6 +573,7 @@ function init() {
             renderer.clear();
             renderer.render(scene, cam);
         }
+        avatar?.render();
     }
 
     function drawStatic() {

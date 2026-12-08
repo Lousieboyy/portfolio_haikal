@@ -14,9 +14,19 @@
     <link rel="apple-touch-icon" href="/portfolio_haikal/apple-touch-icon.png">
     <link rel="manifest" href="/portfolio_haikal/site.webmanifest">
     <meta name="theme-color" content="#0a0a0a">
+    <!-- same default as script.js: dark unless the visitor chose light -->
+    <script>
+        if ((localStorage.getItem('theme') || 'dark') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    </script>
     <link rel="stylesheet" href="/portfolio_haikal/style.css">
+    <!-- three.js for the shared 3D layer. If the CDN is unreachable the page is simply static. -->
+    <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }
+    </script>
     <style>
         .nf-wrap {
+            position: relative;
+            z-index: 2;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
@@ -24,6 +34,13 @@
             justify-content: center;
             text-align: center;
             padding: 2rem;
+        }
+
+        .nf-copy {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem 2rem;
         }
 
         .nf-code {
@@ -38,6 +55,26 @@
             padding: 0.5rem 2rem;
             background: var(--card-bg);
             margin-bottom: 2rem;
+            /* the digits are stamped on with a hard accent offset, then stay still */
+            text-shadow: 0.04em 0.04em 0 var(--accent-hot);
+            animation: nfStamp 0.45s steps(5, end) both;
+        }
+
+        @keyframes nfStamp {
+            from {
+                transform: translate(-14px, -28px) rotate(-4deg);
+                box-shadow: 18px 18px 0 var(--border-color);
+            }
+            to {
+                transform: none;
+                box-shadow: var(--shadow-md);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .nf-code {
+                animation: none;
+            }
         }
 
         .nf-title {
@@ -64,8 +101,14 @@
     </style>
 </head>
 
-<body>
+<body data-scene="calm">
+    <canvas id="scene-canvas" class="scene-canvas" aria-hidden="true"></canvas>
+    <!-- Mascot: a small 3D avatar peeking up from the bottom-left. Decorative. -->
+    <canvas id="avatar-canvas" class="avatar-canvas" aria-hidden="true"></canvas>
+    <div id="avatar-hit" class="avatar-hit" aria-hidden="true"></div>
     <div class="nf-wrap">
+        <!-- data-scene-text: the 3D debris dissolves while it crosses this block -->
+        <div class="nf-copy" data-scene-text>
         <div class="nf-code">404</div>
         <h1 class="nf-title">Page not found</h1>
         <p class="nf-desc">The page you're looking for doesn't exist or may have moved.</p>
@@ -73,7 +116,10 @@
             <a href="/portfolio_haikal/" class="btn btn-primary">Back to home</a>
             <a href="/portfolio_haikal/#projects" class="btn btn-secondary">View projects</a>
         </div>
+        </div>
     </div>
+    <script src="/portfolio_haikal/fx.js" defer></script>
+    <script type="module" src="/portfolio_haikal/scene.js"></script>
 </body>
 
 </html>

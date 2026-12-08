@@ -1,6 +1,6 @@
 /* ==========================================================================
    DOM-side 3D motion that pairs with the WebGL layer (scene.js):
-     1. headings split into letters that flip up out of the page (CSS 3D)
+     1. headings split into letters that get stamped in one at a time, in hard steps
      2. cards tilt toward the pointer with a hard shadow that swings opposite
    Everything is progressive enhancement: with no JS, or with reduced motion,
    headings and cards are simply the static brutalist versions.
@@ -9,7 +9,7 @@
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-    /* ---------- 1. letter-flip headings ---------- */
+    /* ---------- 1. letter-stamp headings ---------- */
     function splitLetters(el) {
         if (el.dataset.split || el.children.length) return false;
         const text = el.textContent.trim();
@@ -38,7 +38,7 @@
     }
 
     if (!reduced) {
-        const titles = [...document.querySelectorAll('.section-title')].filter(splitLetters);
+        const titles = [...document.querySelectorAll('.section-title, .cs-section-title, .nf-title')].filter(splitLetters);
         const io = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
                 if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
