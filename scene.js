@@ -71,19 +71,21 @@ const PAL = {
 
 /* ---------- morph presets (uniform sets for the core's shader) ---------- */
 const PRESETS = {
-    hero:   { shape: [1, 1, 1, 2],       amp: 0.07,  freq: 1.1, twist: 0.0,   ribN: 10, rib: 0.55, lineN: 12, spin: 0.30, face: 0.0,  screen: 0 },
-    mobile: { shape: [0.56, 1, 0.19, 7], amp: 0.012, freq: 2.0, twist: 0.3,   ribN: 7,  rib: 0.0,  lineN: 20, spin: 0.12, face: 1.0,  screen: 1 },
-    web:    { shape: [1, 0.66, 0.14, 8], amp: 0.012, freq: 1.8, twist: -0.22, ribN: 9,  rib: 0.0,  lineN: 16, spin: 0.12, face: 1.0,  screen: 1 },
-    qa:     { shape: [1, 1, 1, 2],       amp: 0.30,  freq: 2.2, twist: 0.0,   ribN: 9,  rib: 0.0,  lineN: 26, spin: 0.34, face: 0.35, screen: 0 },
+    // hero: a chunky rounded cube with the </> mark on every face (reads as an app icon / die)
+    hero:   { shape: [0.75, 0.75, 0.75, 6.5], amp: 0,    freq: 1.1, twist: 0.0,   spin: 0.30, face: 0.0,  screen: 0, glyph: 1, bevel: 1, flat: 0 },
+    mobile: { shape: [0.56, 1, 0.19, 7],    amp: 0.006, freq: 2.0, twist: 0.12,  spin: 0.12, face: 1.0,  screen: 1, glyph: 0, bevel: 1, flat: 0 },
+    web:    { shape: [1, 0.66, 0.14, 8],    amp: 0.006, freq: 1.8, twist: -0.08, spin: 0.12, face: 1.0,  screen: 1, glyph: 0, bevel: 1, flat: 0 },
+    // qa: n = 1 turns the superellipsoid into an octahedron, flat-shaded like a cut gem
+    qa:     { shape: [0.92, 0.92, 0.92, 1],         amp: 0,     freq: 1.1, twist: 0.0,   spin: 0.34, face: 0.35, screen: 0, glyph: 0, bevel: 0, flat: 1 },
 };
 const SHOW_SEQ = [PRESETS.mobile, PRESETS.web, PRESETS.qa];
 
 function mixPreset(out, a, b, t) {
     for (let i = 0; i < 4; i++) out.shape[i] = lerp(a.shape[i], b.shape[i], t);
-    for (const k of ['amp', 'freq', 'twist', 'ribN', 'rib', 'lineN', 'spin', 'face', 'screen']) out[k] = lerp(a[k], b[k], t);
+    for (const k of ['amp', 'freq', 'twist', 'spin', 'face', 'screen', 'glyph', 'bevel', 'flat']) out[k] = lerp(a[k], b[k], t);
     return out;
 }
-const newPreset = () => ({ shape: [1, 1, 1, 2], amp: 0, freq: 1, twist: 0, ribN: 1, rib: 0, lineN: 1, spin: 0, face: 0, screen: 0 });
+const newPreset = () => ({ shape: [1, 1, 1, 2], amp: 0, freq: 1, twist: 0, spin: 0, face: 0, screen: 0, glyph: 0, bevel: 0, flat: 0 });
 
 function init() {
     if (!canvas) return;
@@ -130,8 +132,8 @@ function init() {
        =================================================================== */
     const U = {
         ...LOOK,
-        uTime: { value: 0 }, uAmp: { value: 0.14 }, uFreq: { value: 1.25 }, uTwist: { value: 0 },
-        uRibN: { value: 11 }, uRib: { value: 1 }, uLineN: { value: 13 },
+        uTime: { value: 0 }, uAmp: { value: 0 }, uFreq: { value: 1.1 }, uTwist: { value: 0 },
+        uGlyph: { value: 1 }, uBevel: { value: 1 }, uFlat: { value: 0 },
         uOutline: { value: 0.02 }, uRipple: { value: 0 }, uRippleAmp: { value: 0 },
         uPointer: { value: new THREE.Vector3(0, 0, 1) }, uPointerStr: { value: 0 },
         uShape: { value: new THREE.Vector4(1, 1, 1, 2) },
@@ -278,7 +280,7 @@ function init() {
     const showEl = document.getElementById('showcase');
     const phaseEls = [...document.querySelectorAll('.showcase .phase')];
     const meterEls = [...document.querySelectorAll('.showcase-meter li')];
-    const L = { ax: 0, ayPage: 0, heroR: 190, heroH: 800, showTop: 1e9, showH: 0, tx0: 0, ty0: 0, tx1: 0, ty1: 0 };
+    const L = { ax: 0, ayPage: 0, fw: 0, fh: 0, heroR: 190, heroH: 800, showTop: 1e9, showH: 0, tx0: 0, ty0: 0, tx1: 0, ty1: 0 };
     const heroText = document.querySelector('.hero-content');
 
     function measure() {
@@ -287,6 +289,7 @@ function init() {
             if (r.width) {
                 L.ax = r.left + r.width / 2;
                 L.ayPage = r.top + window.scrollY + r.height / 2;
+                L.fw = r.width; L.fh = r.height;
                 L.heroR = clamp(Math.max(r.width, r.height) * 0.78, 90, 300);
             }
         }
@@ -409,9 +412,11 @@ function init() {
 
         /* ----- position / size ----- */
         const mobile = W < 768;
-        // desktop: nudge the core left of the portrait so it never runs under the copy
-        const heroX = L.ax - (mobile ? 0 : L.heroR * 0.3), heroY = L.ayPage - s;
-        const heroRad = L.heroR * (mobile ? 1 : 0.92);
+        // desktop: the cube sits behind the portrait's top-left corner like a sticker, clear of the copy;
+        // mobile: it is a square backdrop centred behind the portrait
+        const heroX = mobile ? L.ax : L.ax - L.fw * 0.5 + L.fw * 0.22;
+        const heroY = (mobile ? L.ayPage : L.ayPage - L.fh * 0.5 + L.fh * 0.06) - s;
+        const heroRad = L.heroR * (mobile ? 0.8 : 0.56);
         const parked = mobile
             ? { x: W * 0.86, y: H * 0.16, R: W * 0.16 }
             : { x: W * 0.9, y: H * 0.6, R: Math.min(W, H) * 0.115 };
@@ -453,10 +458,10 @@ function init() {
 
         /* ----- uniforms ----- */
         U.uTime.value = time;
-        U.uAmp.value = cur.amp * (1 + (1 - intro) * 2.2) + Math.min(Math.abs(velS) * 0.00006, 0.08);
+        U.uAmp.value = cur.amp * (1 + (1 - intro) * 2.2) + Math.min(Math.abs(velS) * 0.00003, 0.035);
         U.uFreq.value = cur.freq; U.uTwist.value = cur.twist;
         U.uScreen.value = cur.screen;
-        U.uRibN.value = cur.ribN; U.uRib.value = cur.rib; U.uLineN.value = cur.lineN;
+        U.uGlyph.value = cur.glyph; U.uBevel.value = cur.bevel; U.uFlat.value = cur.flat;
         U.uShape.value.set(cur.shape[0], cur.shape[1], cur.shape[2], cur.shape[3]);
         U.uOutline.value = 4.2 / Math.max(R, 1);
         rippleT += dt;

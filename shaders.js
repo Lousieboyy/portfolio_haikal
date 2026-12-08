@@ -71,7 +71,7 @@ float snoise(vec3 v){
    the shape continuously instead of swapping meshes.
    -------------------------------------------------------------------------- */
 export const CORE_VERT = /* glsl */ `
-uniform float uTime, uAmp, uFreq, uTwist, uRibN, uRib, uOutline, uRipple, uRippleAmp, uPointerStr;
+uniform float uTime, uAmp, uFreq, uTwist, uOutline, uRipple, uRippleAmp, uPointerStr;
 uniform vec4 uShape;       // superellipsoid: a, b, c half-extents and exponent n
 uniform vec3 uPointer;     // pointer direction in object space
 uniform vec2 uShadowOff;   // hard shadow offset, view-space px
@@ -94,7 +94,6 @@ vec3 P(vec3 d){
   float n = snoise(d * uFreq + vec3(0.0, uTime * 0.22, uTime * 0.1));
   n += 0.35 * snoise(d * uFreq * 2.3 - vec3(uTime * 0.17));
   r *= 1.0 + uAmp * n;
-  r *= 1.0 - uRib * 0.06 * fract(d.y * uRibN);           // terraces
   float c = clamp(dot(d, uPointer), -1.0, 1.0);
   r -= uPointerStr * 0.22 * pow(max(c, 0.0), 10.0);        // pointer dent
   float ang = acos(c);
@@ -136,13 +135,18 @@ void main(){
 
 export const CORE_FRAG = /* glsl */ `
 uniform vec3 uC0, uC1, uC2, uC3, uLine, uShadowCol, uLight, uInk;
-uniform float uLineN, uOpacity, uScreen;
+uniform float uOpacity, uScreen, uGlyph, uBevel, uFlat;
 uniform vec4 uShape;
 
 varying vec3 vN;
 varying vec3 vObj;
 varying vec3 vObjN;
 varying vec3 vView;
+
+float seg(vec2 p, vec2 a, vec2 b){
+  vec2 pa = p - a, ba = b - a;
+  return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0));
+}
 
 void main(){
   #if PASS == 1
@@ -152,6 +156,12 @@ void main(){
   #else
     vec3 N = normalize(vN);
     vec3 V = normalize(vView);
+    if (uFlat > 0.001) {
+      // faceted forms (the gem): shade from the true triangle plane so creases stay razor sharp
+      vec3 fN = normalize(cross(dFdx(vView), dFdy(vView)));
+      if (dot(fN, V) < 0.0) fN = -fN;
+      N = normalize(mix(N, fN, uFlat));
+    }
     float lit = dot(N, normalize(uLight)) * 0.5 + 0.5;
     float rim = pow(1.0 - max(dot(N, V), 0.0), 2.6);
 
@@ -171,12 +181,25 @@ void main(){
     }
     col = mix(col, uC3, step(0.74, rim));
 
-    // contour lines (constant ~1.3px, from derivatives of the object-space height)
-    float y = vObj.y * uLineN;
-    float w = min(fwidth(y), 0.5);
-    float dn = 0.5 - abs(fract(y) - 0.5);          // distance to the nearest contour
-    float line = 1.0 - smoothstep(w * 0.7, w * 1.6, dn);
-    col = mix(col, uLine, line * 0.8);
+    // box forms: a bright bevel strip where the surface turns away from its face plane
+    vec3 aN = abs(vObjN);
+    float mx = max(aN.x, max(aN.y, aN.z));
+    col = mix(col, uC3, step(mx, 0.935) * uBevel);
+
+    // the </> mark, printed on every face of the cube (un-mirrored on all six)
+    if (uGlyph > 0.01) {
+      vec3 sg = sign(vObjN);
+      vec3 qq = vObj / max(uShape.xyz, 0.001);
+      vec2 uv = (aN.z >= aN.x && aN.z >= aN.y) ? vec2(qq.x * sg.z, qq.y)
+              : (aN.x >= aN.y)                 ? vec2(-qq.z * sg.x, qq.y)
+                                               : vec2(qq.x, -qq.z * sg.y);
+      float d = min(min(seg(uv, vec2(-0.30, 0.30), vec2(-0.58, 0.0)), seg(uv, vec2(-0.58, 0.0), vec2(-0.30, -0.30))),
+                min(seg(uv, vec2(-0.10, -0.36), vec2(0.10, 0.36)),
+                min(seg(uv, vec2(0.30, 0.30), vec2(0.58, 0.0)), seg(uv, vec2(0.58, 0.0), vec2(0.30, -0.30)))));
+      float aa = max(fwidth(d), 0.002);
+      float mark = (1.0 - smoothstep(0.085 - aa, 0.085 + aa, d)) * smoothstep(0.945, 0.975, mx) * uGlyph;
+      col = mix(col, lit < 0.30 ? uC3 : uInk, mark);   // cream on the shadow face, ink elsewhere
+    }
 
     // procedural "screen" on the flat faces of the slab forms: a phone / browser mock-up
     float face = smoothstep(0.80, 0.95, abs(vObjN.z)) * uScreen;
