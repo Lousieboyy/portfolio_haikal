@@ -264,9 +264,10 @@ function init() {
     /* ---------- theme ---------- */
     const tmp = new THREE.Color();
     const mixTo = (target, a, b, m) => target.value.set(a).lerp(tmp.set(b), m);
-    let themeMix = root.getAttribute('data-theme') === 'dark' ? 0 : 1;
+    let themeMix = 1;
     let paletteMix = themeMix;
-    const isDark = () => root.getAttribute('data-theme') === 'dark';
+    // the page behind the shapes is sky blue in both themes, so they always use the ink-outline palette
+    const isDark = () => false;
 
     let lastPal = -1;
     function applyPalette(m) {

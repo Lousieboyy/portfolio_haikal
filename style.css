@@ -3885,19 +3885,72 @@ footer {
 /* ============================================
    NEO-BRUTALISM — GLOBAL OVERRIDES
    ============================================ */
-body {
-  background-color: var(--primary-bg);
-  background-image:
-    linear-gradient(var(--border-color) 1px, transparent 1px),
-    linear-gradient(90deg, var(--border-color) 1px, transparent 1px);
-  background-size: 48px 48px;
-  background-position: -1px -1px;
+/* The page is sky blue with a halftone dot screen in BOTH themes. Everything inside <main> is
+   ink-on-sky with cream cards (tokens re-pointed below); the theme toggle only changes the
+   chrome around it (nav, footer, modals). */
+body,
+[data-theme="dark"] body {
+  background-color: var(--accent-hot);
+  background-image: radial-gradient(rgb(10 10 10 / 17%) 1.4px, transparent 1.7px);
+  background-size: 14px 14px;
+  background-position: 0 0;
 }
 
-[data-theme="dark"] body {
-  background-image:
-    linear-gradient(rgb(242 239 230 / 8%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(242 239 230 / 8%) 1px, transparent 1px);
+main {
+  /* inherited text colour must follow the page's ink tokens, not the theme's (cream in dark) */
+  color: var(--text-main);
+  --primary-bg: #f2efe6;
+  --secondary-bg: #e4dfd0;
+  --text-main: #0a0a0a;
+  --text-muted: #2b3a44;
+  --accent: #0a0a0a;
+  --accent-brand: #0a0a0a;
+  --accent-brand-soft: #d4effa;
+  --border-color: #0a0a0a;
+  --card-bg: #f2efe6;
+  --glass-bg: #f2efe6;
+  --glass-border: #0a0a0a;
+  --pill-bg: #f2efe6;
+  --pill-border: #0a0a0a;
+  --pill-hover-bg: #d4effa;
+  --pill-hover-shadow: 4px 4px 0 #0a0a0a;
+  --shadow-sm: 3px 3px 0 #0a0a0a;
+  --shadow-md: 5px 5px 0 #0a0a0a;
+  --shadow-glass: 3px 3px 0 #0a0a0a;
+  --gradient-brand: #0a0a0a;
+  --gradient-brand-soft: #d4effa;
+  --gradient-progress: #0a0a0a;
+}
+
+/* the hero is a black block in both themes: it keeps cream-on-black tokens */
+main .hero-section {
+  color: #f2efe6;
+  --primary-bg: #0a0a0a;
+  --secondary-bg: #141414;
+  --text-main: #f2efe6;
+  --text-muted: #b0b0b0;
+  --accent: #f2efe6;
+  --accent-brand: #f2efe6;
+  --border-color: #f2efe6;
+  --card-bg: #141414;
+  --glass-bg: #141414;
+  --glass-border: #f2efe6;
+  --pill-bg: #141414;
+  --pill-border: #f2efe6;
+  --shadow-sm: 3px 3px 0 #f2efe6;
+  --shadow-md: 5px 5px 0 #f2efe6;
+  --shadow-glass: 3px 3px 0 #f2efe6;
+  --gradient-brand: #f2efe6;
+}
+
+/* one continuous background: no tinted alternate bands */
+.bg-light::before,
+[data-theme="dark"] .bg-light::before {
+  display: none;
+}
+
+[data-theme="dark"] main .link-btn--youtube {
+  color: #991b1b;
 }
 
 /* Kill glass / fluff */
@@ -4543,12 +4596,6 @@ footer {
   z-index: 2;
 }
 
-/* The hero is a black block on light theme; on dark it simply continues the grid page,
-   so there is no #000 / #0a0a0a step at its bottom edge. */
-[data-theme="dark"] .hero-section {
-  background-color: transparent !important;
-}
-
 /* --- Layout fixes ---------------------------------------------------------- */
 .services-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
@@ -4992,59 +5039,13 @@ html.scene-pinned .showcase-meter li {
 }
 
 /* ==========================================================================
-   CERTIFICATES — a colour-block "badge wall"
-   The whole band is ink-on-sky in both themes, so the tokens are re-pointed
-   inside it (borders, text, tilt shadows all resolve to ink automatically).
+   CERTIFICATES — badge wall (the page background already is the sky halftone)
    ========================================================================== */
-.cert-section {
-  --border-color: #0a0a0a;
-  --text-main: #0a0a0a;
-  --text-muted: #1d2d37;
-  padding: 5rem 0 0;
-  background-color: var(--accent-hot);
-  background-image: radial-gradient(rgb(10 10 10 / 17%) 1.4px, transparent 1.7px);
-  background-size: 14px 14px;
-  border-block: var(--border-width) solid #0a0a0a;
-}
-
-.cert-tally {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.9rem 1.1rem;
-  margin: -0.5rem 0 2.6rem;
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #0a0a0a;
-}
-
-.cert-tally strong {
-  margin-right: 0.15rem;
-  font-family: var(--font-heading);
-  font-size: 1.6rem;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-}
-
-.cert-tally-bar {
-  display: flex;
-  gap: 5px;
-}
-
-.cert-tally-bar i {
-  width: 14px;
-  height: 24px;
-  background: #0a0a0a;
-}
-
 .cert-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
   gap: 2.1rem 1.75rem;
-  padding: 0.5rem 0 5rem;
+  padding: 0.5rem 0 0;
 }
 
 @media (width >= 1100px) {
@@ -5156,43 +5157,6 @@ html.scene-pinned .showcase-meter li {
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-}
-
-/* ticker strip along the bottom edge of the band (compositor-only transform) */
-.cert-ticker {
-  overflow: hidden;
-  padding: 0.8rem 0;
-  background: #0a0a0a;
-  color: var(--accent-hot);
-  white-space: nowrap;
-}
-
-.cert-ticker-track {
-  display: flex;
-  width: max-content;
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  will-change: transform;
-  animation: certTicker 60s linear infinite;
-}
-
-/* flex items drop trailing white-space, so the gap between the repeated runs is padding */
-.cert-ticker-track span {
-  padding-right: 1.4ch;
-}
-
-@keyframes certTicker {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cert-ticker-track {
-    animation: none;
-  }
 }
 
 /* tech logos that ship as .svg files take the pill's text colour like the devicon ones do */

@@ -742,7 +742,8 @@ window.forceDownload = function (e, url, filename) {
     let hoveredIndex = -1;
 
     function getIsDark() {
-        return document.documentElement.getAttribute('data-theme') === 'dark';
+        // the radar lives inside <main>, which is ink-on-cream in both themes (see style.css)
+        return false;
     }
 
     function getPointCoords(index, fraction) {
