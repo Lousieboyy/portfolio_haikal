@@ -55,19 +55,36 @@
         const sel = '.project-card, .service-card, .stat-card, .exp-card, .testimonial-card, .skill-category, .cert-card';
         document.querySelectorAll(sel).forEach((card) => {
             card.classList.add('tilt');
-            card.addEventListener('pointerenter', () => card.classList.add('tilting'));
-            card.addEventListener('pointermove', (e) => {
+            // One write per frame, and the hard shadow only moves in whole-pixel steps: a box-shadow
+            // change repaints the card, so doing it on every pointer event is what made big cards heavy.
+            let raf = 0;
+            let pe = null;
+            let lastSx = null;
+            let lastSy = null;
+            const apply = () => {
+                raf = 0;
+                if (!pe) return;
                 const r = card.getBoundingClientRect();
-                const px = (e.clientX - r.left) / r.width - 0.5;
-                const py = (e.clientY - r.top) / r.height - 0.5;
+                const px = (pe.clientX - r.left) / r.width - 0.5;
+                const py = (pe.clientY - r.top) / r.height - 0.5;
                 // big cards tilt less so text stays steady
                 const max = Math.max(1.6, Math.min(7, 3600 / Math.max(r.width, r.height)));
                 card.style.setProperty('--ry', `${(px * max).toFixed(2)}deg`);
                 card.style.setProperty('--rx', `${(-py * max).toFixed(2)}deg`);
-                card.style.setProperty('--sx', `${(-px * 10 + 2).toFixed(1)}px`);
-                card.style.setProperty('--sy', `${(-py * 10 + 2).toFixed(1)}px`);
-            });
+                const sx = Math.round(-px * 10 + 2);
+                const sy = Math.round(-py * 10 + 2);
+                if (sx !== lastSx) { lastSx = sx; card.style.setProperty('--sx', `${sx}px`); }
+                if (sy !== lastSy) { lastSy = sy; card.style.setProperty('--sy', `${sy}px`); }
+            };
+            card.addEventListener('pointerenter', () => card.classList.add('tilting'));
+            card.addEventListener('pointermove', (e) => {
+                pe = e;
+                if (!raf) raf = requestAnimationFrame(apply);
+            }, { passive: true });
             card.addEventListener('pointerleave', () => {
+                pe = null;
+                if (raf) { cancelAnimationFrame(raf); raf = 0; }
+                lastSx = lastSy = null;
                 card.classList.remove('tilting');
                 card.style.removeProperty('--ry'); card.style.removeProperty('--rx');
                 card.style.removeProperty('--sx'); card.style.removeProperty('--sy');

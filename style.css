@@ -4,8 +4,8 @@
   --font-heading: "Archivo Black", var(--font-body);
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --font-geist: "Geist", var(--font-body);
-  --primary-bg: #ffffff;
-  --secondary-bg: #e8e4d9;
+  --primary-bg: #f2efe6;
+  --secondary-bg: #e4dfd0;
   --text-main: #0a0a0a;
   --text-muted: #3a3a3a;
   --accent: #0a0a0a;
@@ -14,15 +14,15 @@
   --accent-brand-soft: #d4effa;
   --border-color: #0a0a0a;
   --border-width: 3px;
-  --card-bg: #ffffff;
-  --glass-bg: #ffffff;
+  --card-bg: #f2efe6;
+  --glass-bg: #f2efe6;
   --glass-border: #0a0a0a;
   --glass-blur: 0px;
-  --pill-bg: #ffffff;
+  --pill-bg: #f2efe6;
   --pill-border: #0a0a0a;
   --pill-hover-bg: #d4effa;
   --pill-hover-shadow: 4px 4px 0 #0a0a0a;
-  --nav-bg: #ffffff;
+  --nav-bg: #f2efe6;
   --shadow-sm: 3px 3px 0 #0a0a0a;
   --shadow-md: 5px 5px 0 #0a0a0a;
   --shadow-glass: 3px 3px 0 #0a0a0a;
@@ -52,7 +52,7 @@
   --pill-border: #f2efe6;
   --pill-hover-bg: #1a3340;
   --pill-hover-shadow: 4px 4px 0 #f2efe6;
-  --nav-bg: #0a0a0a;
+  --nav-bg: #141414;
   --shadow-sm: 3px 3px 0 #f2efe6;
   --shadow-md: 5px 5px 0 #f2efe6;
   --shadow-glass: 3px 3px 0 #f2efe6;
@@ -502,7 +502,7 @@ nav.scrolled .hamburger-line {
 }
 
 .hamburger.active .hamburger-line {
-  background-color: #ffffff !important; /* Force X line to be white over the mobile menu dark overlay */
+  background-color: var(--text-main) !important; /* the menu panel follows the theme, so the X must too */
 }
 
 .hamburger.active .hamburger-line:nth-child(1) {
@@ -2726,6 +2726,10 @@ footer {
   transition: filter 0.3s ease;
 }
 
+[data-theme="dark"] .radar-legend-dot {
+  background: var(--dot-dark) !important;
+}
+
 [data-theme="dark"] #radar-canvas {
   filter: drop-shadow(0 8px 30px rgb(0 0 0 / 30%));
 }
@@ -3943,6 +3947,57 @@ main .hero-section {
   --gradient-brand: #f2efe6;
 }
 
+/* Dark mode: the sky page stays, but the cards (and everything living inside them) follow the
+   theme toggle, using the original dark tokens. Anything sitting directly on the sky stays ink. */
+[data-theme="dark"] main :is(
+  .stat-card, .service-card, .skill-category, .project-card, .exp-card, .testimonial-card,
+  .timeline-content, .github-stats-row, .currently-learning, .contact-box, .radar-wrapper,
+  .cert-card, .cs-hero-frame, .cs-fact
+) {
+  color: #f2efe6;
+  --primary-bg: #0a0a0a;
+  --secondary-bg: #141414;
+  --text-main: #f2efe6;
+  --text-muted: #b0b0b0;
+  --accent: #f2efe6;
+  --accent-brand: #f2efe6;
+  --accent-brand-soft: #1a3340;
+  --border-color: #f2efe6;
+  --card-bg: #141414;
+  --glass-bg: #141414;
+  --glass-border: #f2efe6;
+  --pill-bg: #141414;
+  --pill-border: #f2efe6;
+  --pill-hover-bg: #1a3340;
+  --pill-hover-shadow: 4px 4px 0 #f2efe6;
+  --shadow-sm: 3px 3px 0 #f2efe6;
+  --shadow-md: 5px 5px 0 #f2efe6;
+  --shadow-glass: 3px 3px 0 #f2efe6;
+  --gradient-brand: #f2efe6;
+  --gradient-brand-soft: #1a3340;
+  --gradient-progress: #7ec8e8;
+}
+
+/* the cert card hard-codes its colours: give it the dark treatment (badge art keeps its white plate) */
+[data-theme="dark"] main .cert-card {
+  background: #141414;
+  border-color: #f2efe6;
+  box-shadow: 8px 8px 0 #f2efe6;
+}
+
+[data-theme="dark"] main .cert-plate {
+  border-bottom-color: #f2efe6;
+}
+
+[data-theme="dark"] main .cert-no {
+  background: #7ec8e8;
+  color: #0a0a0a;
+}
+
+[data-theme="dark"] main .cert-issuer {
+  color: #0a0a0a;
+}
+
 /* one continuous background: no tinted alternate bands */
 .bg-light::before,
 [data-theme="dark"] .bg-light::before {
@@ -3951,6 +4006,10 @@ main .hero-section {
 
 [data-theme="dark"] main .link-btn--youtube {
   color: #991b1b;
+}
+
+[data-theme="dark"] main :is(.project-card, .exp-card, .timeline-content, .cs-hero-frame) .link-btn--youtube {
+  color: #f87171;
 }
 
 /* Kill glass / fluff */
@@ -4072,6 +4131,74 @@ nav {
 .nav-links a::after {
   height: var(--border-width);
   background: var(--accent-hot);
+}
+
+/* "Let's Talk": square, mono, hard-edged like every other control */
+.header-talk-btn {
+  border-radius: 0;
+  border-width: var(--border-width);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 3px 3px 0 var(--accent-hot);
+}
+
+.header-talk-btn:hover,
+nav.scrolled .header-talk-btn:hover {
+  transform: translate(-1px, -1px);
+  background: var(--accent-hot);
+  color: #0a0a0a;
+  border-color: #0a0a0a;
+  box-shadow: 5px 5px 0 #0a0a0a;
+}
+
+nav.scrolled .header-talk-btn {
+  box-shadow: var(--shadow-sm);
+}
+
+/* Mobile menu: a solid panel in the theme's surface colour (not a black blur), square controls */
+@media (width <= 768px) {
+  nav .nav-links {
+    background: var(--nav-bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  nav .nav-links a,
+  nav.scrolled .nav-links a {
+    color: var(--text-main);
+    padding: 0.4rem 0.9rem;
+    font-family: var(--font-heading);
+    font-size: 1.7rem;
+    letter-spacing: -0.02em;
+  }
+
+  nav .nav-links a:hover,
+  nav .nav-links a.active,
+  nav.scrolled .nav-links a:hover,
+  nav.scrolled .nav-links a.active {
+    background: var(--accent-hot);
+    color: #0a0a0a;
+  }
+
+  nav .nav-links a.mobile-talk-btn {
+    background: var(--text-main) !important;
+    color: var(--primary-bg) !important;
+    border: var(--border-width) solid var(--border-color) !important;
+    border-radius: 0 !important;
+    box-shadow: 4px 4px 0 var(--accent-hot);
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    letter-spacing: 0.06em;
+  }
+
+  nav .nav-links a.mobile-talk-btn:hover {
+    background: var(--accent-hot) !important;
+    color: #0a0a0a !important;
+    transform: none;
+  }
 }
 
 .theme-btn,
@@ -4279,7 +4406,12 @@ footer {
 /* Progress & bars */
 .scroll-progress-bar {
   height: 6px;
+  width: 100%;
   background: var(--accent-hot);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: none;
+  will-change: transform;
 }
 
 .learning-bar {
@@ -5170,4 +5302,23 @@ html.scene-pinned .showcase-meter li {
   background-color: currentcolor;
   -webkit-mask: var(--icon) center / contain no-repeat;
   mask: var(--icon) center / contain no-repeat;
+}
+
+/* ==========================================================================
+   PERFORMANCE — no blur effects anywhere.
+   backdrop-filter has to re-blur everything behind it on every frame, and the page sits over
+   an always-animating WebGL canvas, so even small blurred buttons cost real GPU time on
+   integrated graphics. The brutalist look has no blur, so nothing visual is lost.
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* the radar chart repaints on hover; a 30px soft drop-shadow filter made each repaint expensive */
+#radar-canvas,
+[data-theme="dark"] #radar-canvas {
+  filter: none;
 }

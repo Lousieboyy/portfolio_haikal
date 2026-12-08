@@ -99,6 +99,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 3. Active Nav Link on Scroll
     const sections = document.querySelectorAll('section');
+    let activeSection = null;
     window.addEventListener('scroll', () => {
         let current = '';
         sections.forEach(section => {
@@ -107,6 +108,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 current = section.getAttribute('id');
             }
         });
+        if (current === activeSection) return; // same section as last time: leave the DOM alone
+        activeSection = current;
         navLinksAll.forEach(link => {
             link.classList.remove('active');
             link.removeAttribute('aria-current');
@@ -146,13 +149,21 @@ document.addEventListener('DOMContentLoaded', () => {
     // 6. Scroll Progress Bar
     const scrollProgress = document.getElementById('scroll-progress');
     if (scrollProgress) {
+        // scaleX instead of width: no layout work per scroll event, and only write when it moved
+        let lastPct = -1;
+        let lastAria = -1;
         window.addEventListener('scroll', () => {
-            const scrollTop = window.scrollY;
-            const docHeight = document.body.scrollHeight - window.innerHeight;
-            const scrollPercent = (scrollTop / docHeight) * 100;
-            scrollProgress.style.width = `${scrollPercent}%`;
-            scrollProgress.setAttribute('aria-valuenow', Math.round(scrollPercent));
-        });
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercent = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+            if (Math.abs(scrollPercent - lastPct) < 0.05) return;
+            lastPct = scrollPercent;
+            scrollProgress.style.transform = `scaleX(${(scrollPercent / 100).toFixed(4)})`;
+            const aria = Math.round(scrollPercent);
+            if (aria !== lastAria) {
+                lastAria = aria;
+                scrollProgress.setAttribute('aria-valuenow', aria);
+            }
+        }, { passive: true });
     }
 
     // 8. Typing Animation
@@ -705,12 +716,13 @@ window.forceDownload = function (e, url, filename) {
     const legendEl = document.getElementById('radar-legend');
 
     const skills = [
-        { label: 'Mobile Dev',    value: 85, color: '#0a0a0a' },
-        { label: 'Web Dev',       value: 80, color: '#3a3a3a' },
-        { label: 'Backend / AI',  value: 65, color: '#6a6a6a' },
-        { label: 'UI/UX Design',  value: 70, color: '#9a9a9a' },
-        { label: 'Version Ctrl',  value: 88, color: '#7ec8e8' },
-        { label: 'Problem Solving',value: 82, color: '#0a0a0a' },
+        // `dark` is the dot colour on the dark card (the greys are inverted so they stay visible)
+        { label: 'Mobile Dev',    value: 85, color: '#0a0a0a', dark: '#f2efe6' },
+        { label: 'Web Dev',       value: 80, color: '#3a3a3a', dark: '#d2cec2' },
+        { label: 'Backend / AI',  value: 65, color: '#6a6a6a', dark: '#aeaaa0' },
+        { label: 'UI/UX Design',  value: 70, color: '#9a9a9a', dark: '#8a877f' },
+        { label: 'Version Ctrl',  value: 88, color: '#7ec8e8', dark: '#7ec8e8' },
+        { label: 'Problem Solving',value: 82, color: '#0a0a0a', dark: '#f2efe6' },
     ];
 
     const N = skills.length;
@@ -730,7 +742,7 @@ window.forceDownload = function (e, url, filename) {
         skills.forEach(skill => {
             const item = document.createElement('div');
             item.className = 'radar-legend-item';
-            item.innerHTML = `<span class="radar-legend-dot" style="background:${skill.color}"></span>${skill.label}`;
+            item.innerHTML = `<span class="radar-legend-dot" style="background:${skill.color};--dot-dark:${skill.dark}"></span>${skill.label}`;
             legendEl.appendChild(item);
         });
     }
@@ -742,8 +754,8 @@ window.forceDownload = function (e, url, filename) {
     let hoveredIndex = -1;
 
     function getIsDark() {
-        // the radar lives inside <main>, which is ink-on-cream in both themes (see style.css)
-        return false;
+        // the radar sits in a card, which follows the theme toggle (see style.css)
+        return document.documentElement.getAttribute('data-theme') === 'dark';
     }
 
     function getPointCoords(index, fraction) {
@@ -815,16 +827,16 @@ window.forceDownload = function (e, url, filename) {
 
             ctx.beginPath();
             ctx.arc(pt.x, pt.y, isHovered ? 9 : 6, 0, Math.PI * 2);
-            ctx.fillStyle = skill.color;
+            ctx.fillStyle = isDark ? skill.dark : skill.color;
             ctx.fill();
-            ctx.strokeStyle = isDark ? '#0f1115' : '#ffffff';
+            ctx.strokeStyle = isDark ? '#141414' : '#ffffff';
             ctx.lineWidth = isHovered ? 3 : 2;
             ctx.stroke();
 
             if (isHovered) {
                 ctx.beginPath();
                 ctx.arc(pt.x, pt.y, 15, 0, Math.PI * 2);
-                ctx.fillStyle = skill.color + '33';
+                ctx.fillStyle = (isDark ? skill.dark : skill.color) + '33';
                 ctx.fill();
             }
         });
@@ -839,7 +851,7 @@ window.forceDownload = function (e, url, filename) {
             ctx.font = hoveredIndex === i
                 ? 'bold 13px "Space Grotesk", sans-serif'
                 : '12px "Space Grotesk", sans-serif';
-            ctx.fillStyle = hoveredIndex === i ? skill.color : labelColor;
+            ctx.fillStyle = hoveredIndex === i ? (isDark ? skill.dark : skill.color) : labelColor;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText(skill.label, lx, ly);
