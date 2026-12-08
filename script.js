@@ -694,7 +694,8 @@ window.copyEmail = function () {
         if (d.demo) {
             actionsEl.innerHTML += `<a href="${d.demo}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Watch demo</a>`;
         }
-        if (!d.repo && !d.demo && !d.caseStudy) {
+        // data-no-links on a card means "intentionally link-less": skip the "coming soon" placeholder
+        if (!d.repo && !d.demo && !d.caseStudy && d.noLinks === undefined) {
             actionsEl.innerHTML = `<span class="modal-links-placeholder">Links coming soon</span>`;
         }
 
