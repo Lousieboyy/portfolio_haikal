@@ -52,7 +52,7 @@
 
     /* ---------- 2. pointer tilt cards ---------- */
     if (!reduced && finePointer) {
-        const sel = '.project-card, .service-card, .stat-card, .exp-card, .testimonial-card, .skill-category';
+        const sel = '.project-card, .service-card, .stat-card, .exp-card, .testimonial-card, .skill-category, .cert-card';
         document.querySelectorAll(sel).forEach((card) => {
             card.classList.add('tilt');
             card.addEventListener('pointerenter', () => card.classList.add('tilting'));

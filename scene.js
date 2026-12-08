@@ -102,7 +102,7 @@ function init() {
     let renderer;
     try {
         renderer = new THREE.WebGLRenderer({
-            canvas, alpha: true, antialias: false, premultipliedAlpha: true,
+            canvas, alpha: true, antialias: true, premultipliedAlpha: true,
             powerPreference: 'high-performance',
         });
     } catch (err) {
@@ -112,8 +112,14 @@ function init() {
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.LinearSRGBColorSpace;   // shaders already output display values
 
-    let dprCap = coarse || small() ? 1.5 : 2;
-    const dpr = () => Math.min(window.devicePixelRatio || 1, dprCap);
+    // Render-pixel budget. Integrated GPUs hold a 144 Hz display at roughly 1.4 M shaded pixels,
+    // so large windows draw the scene at 1 px per CSS px (the browser upscales it; the thick ink
+    // outlines hide that). Small windows / phones have headroom and get a sharper canvas.
+    let dprCap = 1.5;
+    const dpr = () => {
+        const area = Math.max(1, window.innerWidth * window.innerHeight);
+        return clamp(Math.sqrt(1.4e6 / area), 1, Math.min(window.devicePixelRatio || 1, dprCap));
+    };
 
     /* ---------- camera: pixel space (1 unit = 1 CSS px on the z = 0 plane) ---------- */
     const FOV = 30;
@@ -236,7 +242,9 @@ function init() {
     /* ===================================================================
        POST
        =================================================================== */
-    const rt = new THREE.WebGLRenderTarget(2, 2, { samples: 4, depthBuffer: true, stencilBuffer: false });
+    // No MSAA here: the canvas itself is multisampled, and this target is only used while the
+    // scroll / glitch effect is visible (edges are smeared by the colour split anyway).
+    const rt = new THREE.WebGLRenderTarget(2, 2, { samples: 0, depthBuffer: true, stencilBuffer: false });
     const post = {
         uniforms: {
             tDiffuse: { value: rt.texture }, uRes: { value: new THREE.Vector2(2, 2) },
@@ -251,6 +259,7 @@ function init() {
     const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat));
     let usePost = true;
+    let needPost = false;
 
     /* ---------- theme ---------- */
     const tmp = new THREE.Color();
@@ -558,10 +567,12 @@ function init() {
         post.uniforms.uTime.value = time;
         post.uniforms.uSplit.value = clamp(Math.abs(velS) * 0.0022, 0, 5.5) + glitch * 4;
         post.uniforms.uGlitch.value = glitch;
+        // the extra full-screen pass only runs while its effect can actually be seen
+        needPost = usePost && !staticFrame && (post.uniforms.uSplit.value > 0.25 || glitch > 0.02);
     }
 
-    function draw() {
-        if (usePost) {
+    function draw(force = false) {
+        if (needPost) {
             renderer.setRenderTarget(rt);
             renderer.clear();
             renderer.render(scene, cam);
@@ -573,12 +584,12 @@ function init() {
             renderer.clear();
             renderer.render(scene, cam);
         }
-        avatar?.render();
+        avatar?.render(force);
     }
 
     function drawStatic() {
         updateScene(0, performance.now(), true);
-        draw();
+        draw(true);
     }
 
     /* ---------- loop + adaptive quality ---------- */
@@ -592,22 +603,30 @@ function init() {
         updateScene(dt, now, false);
         draw();
 
-        // after the intro, average ~90 frames; if slow, step quality down a tier
-        if (tierScore.tuning && now - startAt > 2200) {
-            tierScore.frames++; tierScore.accum += dt;
-            if (tierScore.frames >= 90) {
-                const avg = tierScore.accum / tierScore.frames;
-                tierScore.frames = 0; tierScore.accum = 0;
-                if (avg > 1 / 38) {
-                    tierScore.tier++;
-                    if (tierScore.tier === 1) { dprCap = 1; resize(); }
-                    else if (tierScore.tier === 2) { usePost = false; }
-                    else { tierScore.tuning = false; }
-                } else {
-                    tierScore.tuning = false;
-                }
-            }
-        }
+        tuneFrame(now);
+    }
+
+    /* Quality tuner. Judges frame pacing against the display's own refresh interval (the fastest
+       frames seen), so a 144 Hz screen that only manages ~72 fps is caught, not just < 38 fps.
+       Two bad 120-frame windows in a row step quality down one tier; it never steps back up. */
+    const tune = { prev: 0, buf: [], bad: 0 };
+    function tuneFrame(now) {
+        const ms = now - tune.prev;
+        tune.prev = now;
+        if (!tierScore.tuning || now - startAt < 2000 || ms <= 0 || ms > 100) return;
+        tune.buf.push(ms);
+        if (tune.buf.length < 120) return;
+        const sorted = tune.buf.slice().sort((a, b) => a - b);
+        const avg = tune.buf.reduce((a, b) => a + b, 0) / tune.buf.length;
+        const refresh = Math.min(sorted[Math.floor(sorted.length * 0.1)], 20);
+        tune.buf.length = 0;
+        tune.bad = avg > refresh * 1.3 ? tune.bad + 1 : 0;
+        if (tune.bad < 2) return;
+        tune.bad = 0;
+        tierScore.tier++;
+        if (tierScore.tier === 1) { dprCap = 1; resize(); avatar?.setQuality(1); }
+        else if (tierScore.tier === 2) { usePost = false; }
+        else { tierScore.tuning = false; }
     }
     function start() { if (running || reduced) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
     function stop() { running = false; cancelAnimationFrame(raf); }

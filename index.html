@@ -427,7 +427,7 @@
                             </span>
                             <span class="pill" data-level="Intermediate"><i class="devicon-postman-plain colored"></i>
                                 Postman</span>
-                            <span class="pill" data-level="Intermediate"><img loading="lazy" src="assets/jmeter.svg" alt="JMeter" class="icon-inline-start" style="width: 1.2rem; height: 1.2rem;">
+                            <span class="pill" data-level="Intermediate"><span class="icon-mask" style="--icon: url(assets/jmeter.svg)" role="img" aria-label="JMeter"></span>
                                 Jmeter</span>
                         </div>
                     </div>
@@ -463,7 +463,7 @@
                         </div>
                         <div class="learning-item">
                             <div class="learning-header">
-                                <img loading="lazy" src="assets/jmeter.svg" alt="JMeter" class="icon-inline-start" style="width: 1.2rem; height: 1.2rem;">
+                                <span class="icon-mask" style="--icon: url(assets/jmeter.svg)" role="img" aria-label="JMeter"></span>
                                 <span>Jmeter</span>
                                 <span class="learning-badge">Exploring</span>
                             </div>
@@ -935,103 +935,119 @@
             </div>
         </section>
 
-        <!-- Certificates Section -->
-        <section id="certificates" class="section">
-            <div class="container animate-on-scroll">
+        <!-- Certificates Section: a colour-block "badge wall" -->
+        <section id="certificates" class="section cert-section">
+            <div class="container">
                 <h2 class="section-title">Certificates and Badges</h2>
-                <div class="marquee-wrapper">
-                    <!-- Row 1: scrolls left -->
-                    <div class="marquee-row" aria-label="Certificates row 1">
-                        <div class="marquee-track scroll-left">
-                            <div class="badge-chip">
-                                <img loading="lazy" src="https://cdn.qwiklabs.com/O%2BUe1xXu46e%2ByFUgcqTBv9siZuDhaelyqyBtltnwA4E%3D"
-                                    alt="Implementing Cloud Load Balancing" class="badge-chip-img">
-                                <span class="badge-chip-label">Cloud Load Balancing</span>
-                            </div>
-                            <div class="badge-chip">
-                                <img loading="lazy" src="https://cdn.qwiklabs.com/iSYR6VYwTThdX1gWXV9xN9NiwGeNqW65BAtCXgYAxGU%3D"
-                                    alt="Build a Secure Google Cloud Network" class="badge-chip-img">
-                                <span class="badge-chip-label">Secure Cloud Network</span>
-                            </div>
-                            <div class="badge-chip">
-                                <img loading="lazy" src="https://cdn.qwiklabs.com/nPOhhnNKn5VyW7dKUi0ukgK87u1tgExbM1fa%2B%2BeX4zo%3D"
-                                    alt="Prepare Data for ML APIs" class="badge-chip-img">
-                                <span class="badge-chip-label">ML APIs Data Prep</span>
-                            </div>
-                            <div class="badge-chip">
-                                <img loading="lazy" src="https://cdn.qwiklabs.com/o%2BM1nlI4Yf8S0NtGm6ygsVm5NqJV5dVXy9JyubJVqn0%3D"
-                                    alt="Set Up an App Dev Environment" class="badge-chip-img">
-                                <span class="badge-chip-label">App Dev Environment</span>
-                            </div>
-                            <!-- Duplicate set for seamless loop -->
-                            <div class="badge-chip" aria-hidden="true">
-                                <img loading="lazy" src="https://cdn.qwiklabs.com/O%2BUe1xXu46e%2ByFUgcqTBv9siZuDhaelyqyBtltnwA4E%3D"
-                                    alt="" class="badge-chip-img">
-                                <span class="badge-chip-label">Cloud Load Balancing</span>
-                            </div>
-                            <div class="badge-chip" aria-hidden="true">
-                                <img loading="lazy" src="https://cdn.qwiklabs.com/iSYR6VYwTThdX1gWXV9xN9NiwGeNqW65BAtCXgYAxGU%3D"
-                                    alt="" class="badge-chip-img">
-                                <span class="badge-chip-label">Secure Cloud Network</span>
-                            </div>
-                            <div class="badge-chip" aria-hidden="true">
-                                <img loading="lazy" src="https://cdn.qwiklabs.com/nPOhhnNKn5VyW7dKUi0ukgK87u1tgExbM1fa%2B%2BeX4zo%3D"
-                                    alt="" class="badge-chip-img">
-                                <span class="badge-chip-label">ML APIs Data Prep</span>
-                            </div>
-                            <div class="badge-chip" aria-hidden="true">
-                                <img loading="lazy" src="https://cdn.qwiklabs.com/o%2BM1nlI4Yf8S0NtGm6ygsVm5NqJV5dVXy9JyubJVqn0%3D"
-                                    alt="" class="badge-chip-img">
-                                <span class="badge-chip-label">App Dev Environment</span>
-                            </div>
+                <p class="cert-tally">
+                    <span class="cert-tally-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                    <span><strong>08</strong> credentials earned &middot; Google Cloud</span>
+                </p>
+                <div class="cert-grid">
+                    <article class="cert-card">
+                        <div class="cert-plate">
+                            <img loading="lazy" decoding="async" src="https://cdn.qwiklabs.com/O%2BUe1xXu46e%2ByFUgcqTBv9siZuDhaelyqyBtltnwA4E%3D" alt="Implementing Cloud Load Balancing" class="cert-img"
+                                onerror="this.parentElement.classList.add('is-broken')">
                         </div>
-                    </div>
-                    <!-- Row 2: scrolls right -->
-                    <div class="marquee-row" aria-label="Certificates row 2">
-                        <div class="marquee-track scroll-right">
-                            <div class="badge-chip">
-                                <img loading="lazy" src="https://cdn.qwiklabs.com/%2FBy3aI0JqF4BU2BLDdbQlmjd133DWGtLMATMDFuobQk%3D"
-                                    alt="Data, ML, and AI in Google Cloud" class="badge-chip-img">
-                                <span class="badge-chip-label">Data, ML & AI</span>
-                            </div>
-                            <div class="badge-chip">
-                                <img loading="lazy" src="https://cdn.qwiklabs.com/pVYCJYIRQHsBFUUrAg8aYuNEmzbxyqEC2ilOYTmppzo%3D"
-                                    alt="Networking & Security in Google Cloud" class="badge-chip-img">
-                                <span class="badge-chip-label">Networking & Security</span>
-                            </div>
-                            <div class="badge-chip">
-                                <img loading="lazy" src="https://cdn.qwiklabs.com/knJt4%2FpZ%2BAU9B6lx6AqxbY0RSzmivt9GXPPzisU4Inw%3D"
-                                    alt="Infrastructure in Google Cloud" class="badge-chip-img">
-                                <span class="badge-chip-label">Cloud Infrastructure</span>
-                            </div>
-                            <div class="badge-chip">
-                                <img loading="lazy" src="https://cdn.qwiklabs.com/ZfZY3e%2FRjS56CUmz0fQhZbKt6eUfC1wAebm50h0dOhc%3D"
-                                    alt="Cloud Computing Fundamentals" class="badge-chip-img">
-                                <span class="badge-chip-label">Cloud Fundamentals</span>
-                            </div>
-                            <!-- Duplicate set for seamless loop -->
-                            <div class="badge-chip" aria-hidden="true">
-                                <img loading="lazy" src="https://cdn.qwiklabs.com/%2FBy3aI0JqF4BU2BLDdbQlmjd133DWGtLMATMDFuobQk%3D"
-                                    alt="" class="badge-chip-img">
-                                <span class="badge-chip-label">Data, ML & AI</span>
-                            </div>
-                            <div class="badge-chip" aria-hidden="true">
-                                <img loading="lazy" src="https://cdn.qwiklabs.com/pVYCJYIRQHsBFUUrAg8aYuNEmzbxyqEC2ilOYTmppzo%3D"
-                                    alt="" class="badge-chip-img">
-                                <span class="badge-chip-label">Networking & Security</span>
-                            </div>
-                            <div class="badge-chip" aria-hidden="true">
-                                <img loading="lazy" src="https://cdn.qwiklabs.com/knJt4%2FpZ%2BAU9B6lx6AqxbY0RSzmivt9GXPPzisU4Inw%3D"
-                                    alt="" class="badge-chip-img">
-                                <span class="badge-chip-label">Cloud Infrastructure</span>
-                            </div>
-                            <div class="badge-chip" aria-hidden="true">
-                                <img loading="lazy" src="https://cdn.qwiklabs.com/ZfZY3e%2FRjS56CUmz0fQhZbKt6eUfC1wAebm50h0dOhc%3D"
-                                    alt="" class="badge-chip-img">
-                                <span class="badge-chip-label">Cloud Fundamentals</span>
-                            </div>
+                        <div class="cert-meta">
+                            <span class="cert-no" aria-hidden="true">01</span>
+                            <h3 class="cert-title">Cloud Load Balancing</h3>
+                            <p class="cert-sub">Implementing Cloud Load Balancing</p>
+                            <span class="cert-issuer">Google Cloud</span>
                         </div>
-                    </div>
+                    </article>
+                    <article class="cert-card">
+                        <div class="cert-plate">
+                            <img loading="lazy" decoding="async" src="https://cdn.qwiklabs.com/iSYR6VYwTThdX1gWXV9xN9NiwGeNqW65BAtCXgYAxGU%3D" alt="Build a Secure Google Cloud Network" class="cert-img"
+                                onerror="this.parentElement.classList.add('is-broken')">
+                        </div>
+                        <div class="cert-meta">
+                            <span class="cert-no" aria-hidden="true">02</span>
+                            <h3 class="cert-title">Secure Cloud Network</h3>
+                            <p class="cert-sub">Build a Secure Google Cloud Network</p>
+                            <span class="cert-issuer">Google Cloud</span>
+                        </div>
+                    </article>
+                    <article class="cert-card">
+                        <div class="cert-plate">
+                            <img loading="lazy" decoding="async" src="https://cdn.qwiklabs.com/nPOhhnNKn5VyW7dKUi0ukgK87u1tgExbM1fa%2B%2BeX4zo%3D" alt="Prepare Data for ML APIs" class="cert-img"
+                                onerror="this.parentElement.classList.add('is-broken')">
+                        </div>
+                        <div class="cert-meta">
+                            <span class="cert-no" aria-hidden="true">03</span>
+                            <h3 class="cert-title">ML APIs Data Prep</h3>
+                            <p class="cert-sub">Prepare Data for ML APIs</p>
+                            <span class="cert-issuer">Google Cloud</span>
+                        </div>
+                    </article>
+                    <article class="cert-card">
+                        <div class="cert-plate">
+                            <img loading="lazy" decoding="async" src="https://cdn.qwiklabs.com/o%2BM1nlI4Yf8S0NtGm6ygsVm5NqJV5dVXy9JyubJVqn0%3D" alt="Set Up an App Dev Environment" class="cert-img"
+                                onerror="this.parentElement.classList.add('is-broken')">
+                        </div>
+                        <div class="cert-meta">
+                            <span class="cert-no" aria-hidden="true">04</span>
+                            <h3 class="cert-title">App Dev Environment</h3>
+                            <p class="cert-sub">Set Up an App Dev Environment</p>
+                            <span class="cert-issuer">Google Cloud</span>
+                        </div>
+                    </article>
+                    <article class="cert-card">
+                        <div class="cert-plate">
+                            <img loading="lazy" decoding="async" src="https://cdn.qwiklabs.com/%2FBy3aI0JqF4BU2BLDdbQlmjd133DWGtLMATMDFuobQk%3D" alt="Data, ML, and AI in Google Cloud" class="cert-img"
+                                onerror="this.parentElement.classList.add('is-broken')">
+                        </div>
+                        <div class="cert-meta">
+                            <span class="cert-no" aria-hidden="true">05</span>
+                            <h3 class="cert-title">Data, ML &amp; AI</h3>
+                            <p class="cert-sub">Data, ML, and AI in Google Cloud</p>
+                            <span class="cert-issuer">Google Cloud</span>
+                        </div>
+                    </article>
+                    <article class="cert-card">
+                        <div class="cert-plate">
+                            <img loading="lazy" decoding="async" src="https://cdn.qwiklabs.com/pVYCJYIRQHsBFUUrAg8aYuNEmzbxyqEC2ilOYTmppzo%3D" alt="Networking & Security in Google Cloud" class="cert-img"
+                                onerror="this.parentElement.classList.add('is-broken')">
+                        </div>
+                        <div class="cert-meta">
+                            <span class="cert-no" aria-hidden="true">06</span>
+                            <h3 class="cert-title">Networking &amp; Security</h3>
+                            <p class="cert-sub">Networking &amp; Security in Google Cloud</p>
+                            <span class="cert-issuer">Google Cloud</span>
+                        </div>
+                    </article>
+                    <article class="cert-card">
+                        <div class="cert-plate">
+                            <img loading="lazy" decoding="async" src="https://cdn.qwiklabs.com/knJt4%2FpZ%2BAU9B6lx6AqxbY0RSzmivt9GXPPzisU4Inw%3D" alt="Infrastructure in Google Cloud" class="cert-img"
+                                onerror="this.parentElement.classList.add('is-broken')">
+                        </div>
+                        <div class="cert-meta">
+                            <span class="cert-no" aria-hidden="true">07</span>
+                            <h3 class="cert-title">Cloud Infrastructure</h3>
+                            <p class="cert-sub">Infrastructure in Google Cloud</p>
+                            <span class="cert-issuer">Google Cloud</span>
+                        </div>
+                    </article>
+                    <article class="cert-card">
+                        <div class="cert-plate">
+                            <img loading="lazy" decoding="async" src="https://cdn.qwiklabs.com/ZfZY3e%2FRjS56CUmz0fQhZbKt6eUfC1wAebm50h0dOhc%3D" alt="Cloud Computing Fundamentals" class="cert-img"
+                                onerror="this.parentElement.classList.add('is-broken')">
+                        </div>
+                        <div class="cert-meta">
+                            <span class="cert-no" aria-hidden="true">08</span>
+                            <h3 class="cert-title">Cloud Fundamentals</h3>
+                            <p class="cert-sub">Cloud Computing Fundamentals</p>
+                            <span class="cert-issuer">Google Cloud</span>
+                        </div>
+                    </article>
+                </div>
+            </div>
+            <div class="cert-ticker" aria-hidden="true">
+                <div class="cert-ticker-track">
+                    <span>CLOUD LOAD BALANCING / SECURE CLOUD NETWORK / ML APIS DATA PREP / APP DEV ENVIRONMENT / DATA, ML &amp; AI / NETWORKING &amp; SECURITY / CLOUD INFRASTRUCTURE / CLOUD FUNDAMENTALS / </span>
+                    <span>CLOUD LOAD BALANCING / SECURE CLOUD NETWORK / ML APIS DATA PREP / APP DEV ENVIRONMENT / DATA, ML &amp; AI / NETWORKING &amp; SECURITY / CLOUD INFRASTRUCTURE / CLOUD FUNDAMENTALS / </span>
+                    <span>CLOUD LOAD BALANCING / SECURE CLOUD NETWORK / ML APIS DATA PREP / APP DEV ENVIRONMENT / DATA, ML &amp; AI / NETWORKING &amp; SECURITY / CLOUD INFRASTRUCTURE / CLOUD FUNDAMENTALS / </span>
+                    <span>CLOUD LOAD BALANCING / SECURE CLOUD NETWORK / ML APIS DATA PREP / APP DEV ENVIRONMENT / DATA, ML &amp; AI / NETWORKING &amp; SECURITY / CLOUD INFRASTRUCTURE / CLOUD FUNDAMENTALS / </span>
                 </div>
             </div>
         </section>

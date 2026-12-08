@@ -318,7 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 18. Staggered Card Reveal Animations
     const staggerSelectors = [
         '.service-card', '.project-card', '.testimonial-card',
-        '.stat-card', '.skill-category', '.exp-card', '.learning-item'
+        '.stat-card', '.skill-category', '.exp-card', '.learning-item', '.cert-card'
     ];
     const staggerObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {

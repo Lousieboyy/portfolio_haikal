@@ -1,18 +1,19 @@
 /* ==========================================================================
-   AVATAR  (a 3D mascot of Haikal that lives in the bottom-left corner)
+   MASCOT  (a small 3D bot that lives in the bottom-left corner)
 
    Built from toon-shaded superellipsoid parts (see AVATAR_* in shaders.js) on its
    own small canvas that sits above the page content, so cards never hide it.
-   It was modelled from the portrait: warm tan skin, thick black hair swept to one
-   side with a fringe, ears showing, black blazer over a blue button-down shirt.
+   Cream shell, dark visor with glowing sky-blue eyes, an antenna with a status
+   light, headphone ears, and a chest equalizer. Same palette as the rest of the site.
 
    It reacts to:
      pointer    eyes follow it, the head turns towards it, it waves on hover
      scroll     eyes and head follow the scroll direction, it ducks when you
-                scroll fast and peeks back up when you stop, brows jump with speed
-     click/tap  anywhere on the page: a hop with a surprised face; on the mascot
+                scroll fast and peeks back up when you stop; the eyes widen and
+                the chest equalizer pumps with the speed
+     click/tap  anywhere on the page: a hop with a surprised face; on the bot
                 itself: a full head-spin and a wave
-     idle       breathing, sway, blinking, wandering glances
+     idle       breathing, sway, blinking, wandering glances, blinking antenna
    ========================================================================== */
 import * as THREE from 'three';
 import { AVATAR_VERT, AVATAR_FRAG } from './shaders.js';
@@ -23,10 +24,10 @@ const smooth = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); ret
 const damp = (rate, dt) => 1 - Math.exp(-rate * dt);
 const easeOutBack = (t) => { const c1 = 1.7, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
 
-/* colours (sRGB, sampled by eye from the portrait) */
+/* colours (sRGB, from the site palette: ink / cream / sky) */
 const C = {
-    skin: '#c28a63', skinDark: '#a9744f', hair: '#17110e', blazer: '#28282d', lapel: '#35353c',
-    shirt: '#47699f', collar: '#5a7ab3', white: '#f4efe4', pupil: '#1b120e', mouth: '#4d241d',
+    shell: '#f2efe6', visor: '#14222c', glow: '#8fd6f5', sky: '#7ec8e8',
+    steel: '#3a3a42', steelDark: '#2a2a31', mouth: '#8fd6f5',
     ink: '#0a0a0a', cream: '#f2efe6',
 };
 
@@ -60,8 +61,8 @@ export function createAvatar({ canvas, hit }) {
     };
 
     /* ---------- part factory ---------- */
-    const sphere = new THREE.SphereGeometry(1, 40, 28);
-    const mouthGeo = new THREE.TorusGeometry(0.13, 0.024, 8, 24, Math.PI);
+    const sphere = new THREE.SphereGeometry(1, 32, 22);
+    const mouthGeo = new THREE.TorusGeometry(0.12, 0.026, 8, 20, Math.PI);
     const ORDER = { 2: 0, 3: 1, 1: 2, 0: 3 };
 
     function part(parent, o) {
@@ -89,6 +90,7 @@ export function createAvatar({ canvas, hit }) {
         if (o.pos) g.position.set(...o.pos);
         if (o.rot) g.rotation.set(...o.rot);
         if (o.scale) g.scale.set(...o.scale);
+        g.userData.uni = uni;
         parent.add(g);
         return g;
     }
@@ -106,57 +108,46 @@ export function createAvatar({ canvas, hit }) {
     scene.add(root);
 
     // body
-    part(body, { shape: [0.22, 0.3, 0.2, 2.4], pos: [0, -0.74, 0], color: C.skinDark, outline: true });
-    part(body, { shape: [1.05, 0.62, 0.6, 2.8], pos: [0, -1.55, -0.05], color: C.blazer, outline: true });
-    part(body, { shape: [0.4, 0.58, 0.3, 2.4], pos: [0, -1.28, 0.44], color: C.shirt, shade: 0.9 });
-    part(body, { shape: [0.15, 0.52, 0.09, 2.4], pos: [0.5, -1.3, 0.58], rot: [0, 0, 0.36], color: C.lapel });
-    part(body, { shape: [0.15, 0.52, 0.09, 2.4], pos: [-0.5, -1.3, 0.58], rot: [0, 0, -0.36], color: C.lapel });
-    part(body, { shape: [0.19, 0.1, 0.1, 2.4], pos: [0.2, -0.98, 0.42], rot: [0, 0, 0.55], color: C.collar });
-    part(body, { shape: [0.19, 0.1, 0.1, 2.4], pos: [-0.2, -0.98, 0.42], rot: [0, 0, -0.55], color: C.collar });
+    part(body, { shape: [0.2, 0.3, 0.2, 3], pos: [0, -0.74, 0], color: C.steelDark, outline: true });
+    part(body, { shape: [0.27, 0.08, 0.27, 3], pos: [0, -1.0, 0], color: C.sky, outline: true });
+    part(body, { shape: [0.92, 0.55, 0.5, 3.4], pos: [0, -1.55, -0.02], color: C.steel, outline: true });
+    part(body, { shape: [0.4, 0.26, 0.04, 3.4], pos: [0, -1.4, 0.47], color: C.visor, outline: false, shade: 0.4 });
+    // chest equalizer: bars pump with scroll speed / hover
+    const eqBars = [-2, -1, 0, 1, 2].map((i) => {
+        const g = part(body, { shape: [0.034, 0.1, 0.02, 2.4], pos: [i * 0.075, -1.4, 0.5], color: C.glow, shade: 0 });
+        return { g, i };
+    });
+    part(body, { shape: [0.2, 0.15, 0.22, 3], pos: [0.93, -1.2, 0], color: C.sky, outline: true });
+    part(body, { shape: [0.2, 0.15, 0.22, 3], pos: [-0.93, -1.2, 0], color: C.sky, outline: true });
 
     // waving arm (viewer's right): pivots at the shoulder, only visible while waving
     const arm = new THREE.Group();
     arm.position.set(0.95, -1.28, 0.12);
     body.add(arm);
-    part(arm, { shape: [0.2, 0.58, 0.2, 2.4], pos: [0, 0.58, 0], color: C.blazer, outline: true });
-    const hand = part(arm, { shape: [0.17, 0.21, 0.12, 2.2], pos: [0, 1.2, 0], color: C.skin, outline: true });
+    part(arm, { shape: [0.16, 0.52, 0.16, 3], pos: [0, 0.55, 0], color: C.steel, outline: true });
+    const hand = part(arm, { shape: [0.2, 0.2, 0.17, 2.6], pos: [0, 1.17, 0], color: C.sky, outline: true });
     arm.visible = false;
 
     // head
-    part(head, { shape: [0.62, 0.72, 0.6, 2.6], color: C.skin, outline: true });
-    part(head, { shape: [0.075, 0.13, 0.06, 2.2], pos: [0.62, 0.0, -0.02], rot: [0, 0, 0.1], color: C.skin, outline: true });
-    part(head, { shape: [0.075, 0.13, 0.06, 2.2], pos: [-0.62, 0.0, -0.02], rot: [0, 0, -0.1], color: C.skin, outline: true });
-    // hair: cap + quiff + a fringe that sweeps low on the viewer's right + sideburns
-    part(head, { shape: [0.65, 0.44, 0.62, 2.5], pos: [0, 0.8, -0.12], color: C.hair, outline: true });
-    part(head, { shape: [0.5, 0.19, 0.34, 2.2], pos: [0.1, 0.9, 0.24], rot: [0.3, 0, -0.2], color: C.hair, outline: true });
-    part(head, { shape: [0.25, 0.09, 0.19, 2.2], pos: [0.26, 0.6, 0.38], rot: [0, 0, -0.45], color: C.hair, outline: true });
-    part(head, { shape: [0.06, 0.15, 0.1, 2.2], pos: [0.585, 0.3, 0.02], color: C.hair });
-    part(head, { shape: [0.06, 0.15, 0.1, 2.2], pos: [-0.585, 0.3, 0.02], color: C.hair });
-    // face
-    part(head, { shape: [0.085, 0.11, 0.09, 2.2], pos: [0, -0.12, 0.55], color: C.skinDark, shade: 0.6 });
-    const smile = part(head, { geo: mouthGeo, pos: [0, -0.31, 0.565], rot: [0, 0, Math.PI], scale: [1, 0.45, 1], color: C.mouth, shade: 0.2 });
-    const mouthO = part(head, { shape: [0.07, 0.09, 0.04, 2], pos: [0, -0.34, 0.545], color: C.mouth, shade: 0.2 });
-    mouthO.visible = false;
-
+    part(head, { shape: [0.74, 0.58, 0.56, 4.4], color: C.shell, outline: true });
+    part(head, { shape: [0.075, 0.17, 0.17, 2.8], pos: [0.77, 0.0, 0], color: C.sky, outline: true });
+    part(head, { shape: [0.075, 0.17, 0.17, 2.8], pos: [-0.77, 0.0, 0], color: C.sky, outline: true });
+    // visor (the face screen) + eyes + mouth
+    part(head, { shape: [0.6, 0.4, 0.05, 4.2], pos: [0, 0.03, 0.535], color: C.visor, outline: true, shade: 0.35 });
     const eyes = [-1, 1].map((side) => {
-        const g = new THREE.Group();
-        g.position.set(side * 0.22, 0.04, 0.55);
-        head.add(g);
-        part(g, { shape: [0.12, 0.105, 0.06, 2.3], color: C.white, shade: 0.2 });
-        const pupil = new THREE.Group();
-        pupil.position.set(0, 0, 0.045);
-        g.add(pupil);
-        part(pupil, { shape: [0.062, 0.07, 0.03, 2], color: C.pupil, shade: 0.1 });
-        part(pupil, { shape: [0.018, 0.018, 0.012, 2], pos: [0.02, 0.026, 0.028], color: C.white, shade: 0 });
-        const lid = part(g, { shape: [0.13, 0.115, 0.07, 2.4], pos: [0, 0.105, 0.012], color: C.skin, shade: 0.9 });
-        lid.scale.y = 0.001;
-        lid.visible = false;
-        return { g, pupil, lid, side };
-    });
-    const brows = [-1, 1].map((side) => {
-        const g = part(head, { shape: [0.15, 0.052, 0.07, 2.4], pos: [side * 0.235, 0.27, 0.54], rot: [0, 0, side * 0.1], color: C.hair, shade: 0.15 });
+        const g = part(head, { shape: [0.1, 0.12, 0.03, 3], pos: [side * 0.2, 0.09, 0.575], color: C.glow, shade: 0 });
         return { g, side };
     });
+    const cheeks = [-1, 1].map((side) => part(head, { shape: [0.07, 0.034, 0.02, 3], pos: [side * 0.42, -0.1, 0.585], color: C.sky, shade: 0 }));
+    const smile = part(head, { geo: mouthGeo, pos: [0, -0.1, 0.595], rot: [0, 0, Math.PI], scale: [1, 0.45, 1], color: C.mouth, shade: 0 });
+    const mouthO = part(head, { shape: [0.065, 0.075, 0.025, 3], pos: [0, -0.12, 0.59], color: C.mouth, shade: 0 });
+    mouthO.visible = false;
+    // antenna: pivots at the top of the head so it wobbles when the head moves
+    const antenna = new THREE.Group();
+    antenna.position.set(0, 0.56, 0);
+    head.add(antenna);
+    part(antenna, { shape: [0.03, 0.17, 0.03, 2], pos: [0, 0.17, 0], color: C.steel, outline: true });
+    const ball = part(antenna, { shape: [0.095, 0.095, 0.095, 2], pos: [0, 0.4, 0], color: C.sky, outline: true, shade: 0 });
 
     /* ---------- state ---------- */
     const st = {
@@ -188,9 +179,10 @@ export function createAvatar({ canvas, hit }) {
     }
 
     /* ---------- sizing ---------- */
+    let prCap = 1.5;
     function resize() {
         S = Math.max(64, canvas.clientWidth || 300);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, prCap));
         renderer.setSize(S, S, false);
         camZ = (S / 2) / Math.tan((FOV * Math.PI) / 360);
         cam.position.set(0, 0, camZ);
@@ -274,8 +266,8 @@ export function createAvatar({ canvas, hit }) {
 
         // ----- face -----
         st.surprise = Math.max(0, st.surprise - dt * 1.5);
-        const speedBrow = fast * 0.8;
-        st.brow = lerp(st.brow, Math.max(st.surprise, speedBrow, hover ? 0.5 : 0), damp(14, dt));
+        const energy = clamp(fast + (hover ? 0.55 : 0) + (st.waveHold > 0 ? 0.45 : 0) + st.cheer * 0.5, 0, 1);
+        st.brow = lerp(st.brow, Math.max(st.surprise, fast * 0.8, hover ? 0.5 : 0), damp(14, dt));   // "alert": eyes widen
         const cheerTarget = inp.maxScroll > 0 && inp.scroll > inp.maxScroll - 140 ? 1 : 0;
         st.cheer = lerp(st.cheer, cheerTarget, damp(4, dt));
         const smileT = Math.max(hover ? 1 : 0.42, st.cheer, st.waveHold > 0 ? 1 : 0);
@@ -294,21 +286,25 @@ export function createAvatar({ canvas, hit }) {
         }
         const blink = st.blink >= 0 ? Math.sin(st.blink * Math.PI) : 0;
         for (const e of eyes) {
-            const wide = 1 + 0.2 * st.surprise;
-            e.g.scale.set(wide, wide * (1 - 0.15 * st.cheer), 1);
-            e.pupil.position.set(st.ex.x * 0.05, -st.ey.x * 0.04, 0.045);
-            e.lid.visible = blink > 0.04;
-            e.lid.scale.y = Math.max(blink, 0.001);
-            e.lid.position.y = 0.105 * (1 - blink);
+            // glowing eyes: taller when alert / surprised, squinted into a happy arc when cheering, shut when blinking
+            const tall = 1 + 0.3 * st.brow;
+            const happy = 1 - 0.55 * st.cheer;
+            e.g.scale.set(1 + 0.12 * st.surprise, Math.max(0.06, tall * happy * (1 - 0.94 * blink)), 1);
+            e.g.position.set(e.side * 0.2 + st.ex.x * 0.05, 0.09 - st.ey.x * 0.035 + 0.04 * st.cheer, 0.575);
         }
-        for (const b of brows) {
-            b.g.position.y = 0.27 + st.brow * 0.085;
-            b.g.rotation.z = b.side * (0.1 + st.brow * 0.16);
-        }
+        for (const c of cheeks) c.scale.set(0.7 + 0.7 * st.smile, 1, 1);
         const open = st.surprise > 0.55;
         smile.visible = !open;
         mouthO.visible = open;
         smile.scale.set(0.86 + 0.3 * st.smile, 0.18 + 0.6 * st.smile, 1);
+
+        // chest equalizer + antenna light
+        for (const b of eqBars) {
+            const wave = 0.5 + 0.5 * Math.sin(t * (reduced ? 0 : 6.5) + b.i * 1.4);
+            b.g.scale.y = 0.35 + (reduced ? 0.4 : (0.2 + 0.8 * energy) * wave * 1.6);
+        }
+        const lightOn = reduced || st.brow > 0.4 || Math.sin(t * 3.4) > -0.2;
+        if (lightOn !== st.lightOn) { st.lightOn = lightOn; ball.userData.uni.uBase.value.set(lightOn ? C.glow : C.steelDark); }
 
         // ----- wave (greet once on entry, again on hover / click on the mascot) -----
         if (!reduced && !st.greeted && inp.intro > 0.7) { st.greeted = true; st.waveHold = 2.2; }
@@ -329,15 +325,32 @@ export function createAvatar({ canvas, hit }) {
         root.scale.set(R * (1 - stretch * 0.5 - breathe * 0.4), R * (1 + stretch + breathe), R * (1 - stretch * 0.5));
         body.rotation.set(0, st.yaw.x * 0.3 + spinYaw * 0.5, clamp(-vel * 0.00004, -0.08, 0.08));
         neck.rotation.set(st.pitch.x, st.yaw.x * 0.7 + spinYaw * 0.5, st.roll.x);
+        // the antenna lags behind the head: swings against hops, turns and scrolling
+        antenna.rotation.set(
+            clamp(-st.pitch.v * 0.035 - st.hopV * 0.0004, -0.6, 0.6),
+            0,
+            clamp(-st.yaw.v * 0.05 + st.roll.v * 0.03 - vel * 0.00005, -0.7, 0.7) + (reduced ? 0 : Math.sin(t * 2.1) * 0.06),
+        );
 
         // the click target only exists while the mascot is actually up
         const hitOn = rise > 0.6 && !reduced;
         if (hit && hitOn !== st.hitOn) { st.hitOn = hitOn; hit.style.pointerEvents = hitOn ? 'auto' : 'none'; }
     }
 
-    function render() {
+    // the bot only needs ~60 poses a second: on 120/144 Hz screens that halves its GPU cost
+    let lastDraw = 0;
+    function render(force) {
+        const now = performance.now();
+        if (!force && now - lastDraw < 14) return;
+        lastDraw = now;
         renderer.render(scene, cam);
     }
 
-    return { update, render, resize, react, canvas };
+    // called by the scene's frame-rate tuner when the page is struggling
+    function setQuality(tier) {
+        prCap = tier >= 1 ? 1 : 1.5;
+        resize();
+    }
+
+    return { update, render, resize, react, setQuality, canvas };
 }

@@ -4990,3 +4990,220 @@ html.scene-pinned .showcase-meter li {
     transition: none;
   }
 }
+
+/* ==========================================================================
+   CERTIFICATES — a colour-block "badge wall"
+   The whole band is ink-on-sky in both themes, so the tokens are re-pointed
+   inside it (borders, text, tilt shadows all resolve to ink automatically).
+   ========================================================================== */
+.cert-section {
+  --border-color: #0a0a0a;
+  --text-main: #0a0a0a;
+  --text-muted: #1d2d37;
+  padding: 5rem 0 0;
+  background-color: var(--accent-hot);
+  background-image: radial-gradient(rgb(10 10 10 / 17%) 1.4px, transparent 1.7px);
+  background-size: 14px 14px;
+  border-block: var(--border-width) solid #0a0a0a;
+}
+
+.cert-tally {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem 1.1rem;
+  margin: -0.5rem 0 2.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0a0a0a;
+}
+
+.cert-tally strong {
+  margin-right: 0.15rem;
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.cert-tally-bar {
+  display: flex;
+  gap: 5px;
+}
+
+.cert-tally-bar i {
+  width: 14px;
+  height: 24px;
+  background: #0a0a0a;
+}
+
+.cert-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 2.1rem 1.75rem;
+  padding: 0.5rem 0 5rem;
+}
+
+@media (width >= 1100px) {
+  .cert-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.cert-card {
+  display: flex;
+  flex-direction: column;
+  background: #f2efe6;
+  color: #0a0a0a;
+  border: var(--border-width) solid #0a0a0a;
+  box-shadow: 8px 8px 0 #0a0a0a;
+}
+
+/* pinned-to-a-board feel: alternate a hair of rotation (the separate `rotate`
+   property never fights the tilt / reveal transforms) */
+.cert-card:nth-child(odd) {
+  rotate: -0.9deg;
+}
+
+.cert-card:nth-child(even) {
+  rotate: 0.8deg;
+}
+
+.cert-plate {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: #fff;
+  border-bottom: var(--border-width) solid #0a0a0a;
+}
+
+.cert-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* if the badge image can't load (offline / hotlink blocked) the plate stays a proper tile */
+.cert-plate.is-broken {
+  background: repeating-linear-gradient(135deg, #f2efe6 0 10px, #e4dfd0 10px 20px);
+}
+
+.cert-plate.is-broken .cert-img {
+  display: none;
+}
+
+.cert-plate.is-broken::after {
+  content: "GOOGLE CLOUD";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+.cert-meta {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.2rem 1.1rem 1.1rem;
+}
+
+.cert-no {
+  position: absolute;
+  top: -1.3rem;
+  right: 0.9rem;
+  padding: 0.1rem 0.6rem;
+  background: #0a0a0a;
+  color: var(--accent-hot);
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+
+.cert-title {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.cert-sub {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.cert-issuer {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 0.2rem 0.55rem;
+  background: var(--accent-hot);
+  border: 2px solid #0a0a0a;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ticker strip along the bottom edge of the band (compositor-only transform) */
+.cert-ticker {
+  overflow: hidden;
+  padding: 0.8rem 0;
+  background: #0a0a0a;
+  color: var(--accent-hot);
+  white-space: nowrap;
+}
+
+.cert-ticker-track {
+  display: flex;
+  width: max-content;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  will-change: transform;
+  animation: certTicker 60s linear infinite;
+}
+
+/* flex items drop trailing white-space, so the gap between the repeated runs is padding */
+.cert-ticker-track span {
+  padding-right: 1.4ch;
+}
+
+@keyframes certTicker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cert-ticker-track {
+    animation: none;
+  }
+}
+
+/* tech logos that ship as .svg files take the pill's text colour like the devicon ones do */
+.icon-mask {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1.3rem;
+  height: 1.3rem;
+  margin-right: 7px;
+  vertical-align: -0.28em;
+  background-color: currentcolor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
